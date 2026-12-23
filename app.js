@@ -162,7 +162,7 @@ function play(d, again) {
     .to(P, { c: E + d * g, duration: .62, ease: 'sine.inOut' }, u + .60).to(P, { j: 1, duration: .31, ease: 'power2.out', yoyo: true, repeat: 1 }, u + .60).to(pose, { squash: .7, duration: .10, ease: 'power2.out' }, u + 1.22).to(pose, { squash: 0, duration: .35, ease: 'power2.out' }, u + 1.32).to(P, { yaw: -d * .5, duration: .45, ease: 'sine.inOut' }, u + 1.25).add(() => P.on && play(-d), u + 4.5);
 }
 /* a finger on the ball holds the ball; anywhere else the page scrolls at once, without asking this script first */
-const tg = document.createElement('div'); tg.className = 'tgrab'; $('main').append(tg); let tgOn = null;
+const tg = document.createElement('div'); tg.className = 'tgrab'; { const w = document.createElement('div'); w.className = 'tgbox'; w.setAttribute('aria-hidden', 'true'); w.append(tg); $('main').append(w); } let tgOn = null;
 const handle = () => { const on = kt.k > 0 && !calm.matches && (F.drag || F.y < 60); if (on !== tgOn) { tgOn = on; tg.style.pointerEvents = on ? 'auto' : 'none'; } tg.style.transform = `translate3d(${ball.x}px,${ball.y}px,0) scale(${(ball.r + 20) / 50})`; };
 addEventListener('mousedown', e => { if (!skipT(e.target) && onBall(e.clientX, e.clientY, 14)) e.preventDefault(); });
 addEventListener('pointerdown', e => {
