@@ -1,125 +1,33 @@
 <!doctype html>
-<html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>yeyiwon. — 예이원</title>
-  <meta name="description" content="웹과 클라우드, 그리고 일상의 도구를 만드는 예이원의 작업.">
-  <meta name="theme-color" content="#eef6f8">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230f2430%22/%3E%3Ctext x=%2216%22 y=%2222%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22800%22 font-size=%2219%22 fill=%22%23e8f4f7%22%3Ey.%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="preload" as="image" href="assets/water.jpg">
-  <link rel="stylesheet" href="styles.css?v=4">
-</head>
-<body>
-  <a class="skip" href="#work">작업으로 건너뛰기</a>
-
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <!-- 수면에 비친 글씨가 흔들리도록 -->
-    <filter id="wobble" x="-10%" y="-30%" width="120%" height="160%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.09" numOctaves="2" seed="5" result="n">
-        <animate attributeName="baseFrequency" values="0.006 0.09;0.007 0.11;0.0055 0.08;0.006 0.09" dur="7s" repeatCount="indefinite"/>
-      </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </svg>
-
-  <!-- ───────── 첫 화면: 빛이 일렁이는 바닥과 수평선 ───────── -->
-  <header class="scene" id="top">
-    <div class="sky" aria-hidden="true"></div>
-    <div class="floor-view" aria-hidden="true">
-      <div class="floor"><i></i><i></i></div>
-    </div>
-    <div class="haze" aria-hidden="true"></div>
-    <canvas class="ripples" aria-hidden="true"></canvas>
-
-    <nav class="nav" aria-label="주요 메뉴">
-      <a class="logo" href="#top">yeyiwon.</a>
-      <ul class="nav-links">
-        <li><a href="#work">작업</a></li>
-        <li><a href="#about">소개</a></li>
-        <li><a href="#contact">연락</a></li>
-      </ul>
-    </nav>
-
-    <div class="horizon">
-      <h1 class="mark">yeyiwon.</h1>
-      <span class="mark-reflect" aria-hidden="true">yeyiwon.</span>
-    </div>
-
-    <div class="scene-copy">
-      <p>웹과 클라우드, 그리고 일상의 도구를 만드는 예이원입니다.</p>
-      <a class="text-link" href="#work">작업 보기</a>
-    </div>
-  </header>
-
-  <main>
-    <section class="block shell" id="work" aria-labelledby="work-h">
-      <div class="block-head">
-        <h2 id="work-h">작업</h2>
-        <div class="filters" role="group" aria-label="분류">
-          <button type="button" data-filter="all" aria-pressed="true">전체</button>
-          <button type="button" data-filter="engineering" aria-pressed="false">엔지니어링</button>
-          <button type="button" data-filter="apps" aria-pressed="false">앱 · 도구</button>
-          <button type="button" data-filter="creative" aria-pressed="false">크리에이티브</button>
-        </div>
-      </div>
-      <ol class="works" aria-live="polite"></ol>
-      <noscript><p>작업 목록을 보려면 JavaScript가 필요합니다.</p></noscript>
-    </section>
-
-    <section class="block shell" aria-labelledby="side-h">
-      <div class="block-head">
-        <h2 id="side-h">사이드 작품</h2>
-        <p class="block-sub">일상에서 필요해서 만든 사이트와 앱</p>
-      </div>
-      <ol class="rows side-list"></ol>
-    </section>
-
-    <section class="block shell" aria-labelledby="team-h">
-      <div class="block-head">
-        <h2 id="team-h">팀 프로젝트</h2>
-      </div>
-      <ol class="rows team-list"></ol>
-    </section>
-
-    <section class="block shell" id="about" aria-labelledby="about-h">
-      <div class="block-head">
-        <h2 id="about-h">소개</h2>
-      </div>
-      <div class="about-grid">
-        <p class="about-lead">관광학을 전공하고 프론트엔드 개발자로 일을 시작했습니다. 지금은 서비스가 안정적으로 돌아가는 환경, 클라우드와 운영 자동화를 공부하며 직접 만든 도구로 일상을 바꾸고 있습니다.</p>
-        <dl class="facts">
-          <div><dt>지금 집중하는 것</dt><dd>Linux · 네트워크 · AWS · 운영 자동화와 관측</dd></div>
-          <div><dt>자격</dt><dd>정보처리기사 <small>2023</small><br>리눅스마스터 2급 <small>2022</small><br>네트워크관리사 2급 <small>2021</small></dd></div>
-          <div><dt>이력서</dt><dd class="muted">PDF 준비 중</dd></div>
-        </dl>
-      </div>
-      <div class="stack">
-        <h3>기술 스택</h3>
-        <ul class="stack-list"></ul>
-      </div>
-    </section>
-  </main>
-
-  <footer class="scene scene-foot" id="contact">
-    <div class="sky" aria-hidden="true"></div>
-    <div class="floor-view" aria-hidden="true">
-      <div class="floor"><i></i><i></i></div>
-    </div>
-    <div class="haze" aria-hidden="true"></div>
-    <div class="shell foot-inner">
-      <h2 class="foot-title">연락</h2>
-      <a class="foot-mail" href="mailto:4576874@naver.com">4576874@naver.com</a>
-      <p class="foot-links"><a class="text-link" href="https://github.com/yeyiwon" rel="noopener">GitHub</a><a class="text-link" href="https://velog.io/@yeyiwon/series" rel="noopener">velog</a></p>
-    </div>
-    <p class="foot-base shell"><span class="logo">yeyiwon.</span><span>© 2026 예이원 · 로컬 디자인 프리뷰</span></p>
-  </footer>
-
-  <script src="projects.js?v=4"></script>
-  <script src="main.js?v=4"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>yeyiwon</title><meta name="description" content="Frontend, cloud and automation work by yeyiwon.">
+<link rel="icon" href="assets/icon.png" type="image/png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website"><meta property="og:title" content="yeyiwon"><meta property="og:description" content="Frontend, cloud and automation work by yeyiwon."><meta property="og:url" content="https://yeyiwon.vercel.app/"><meta property="og:image" content="https://yeyiwon.vercel.app/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="hero.css"><link rel="stylesheet" href="work.css"></head>
+<body class="loading b">
+<a class="skip" href="#projects">Skip to projects</a>
+<header class="bar"><a class="brand" href="#top" aria-label="yeyiwon, home"><img src="assets/yarn.webp" alt=""><span>yeyiwon</span></a>
+<nav aria-label="Main"><span class="thumb" aria-hidden="true"></span><a href="#projects">Project</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#connect">Connect</a></nav></header>
+<main id="top">
+<section class="hero" id="hero"><div class="mark"><h1 class="wm" aria-label="yeyiwon portfolio"></h1><span class="vert" aria-hidden="true">portfolio</span><p class="role"><span>Frontend</span><i>·</i><span>Cloud</span><i>·</i><span>Automation</span></p></div><div class="hstage" aria-hidden="true"><div class="hsh hsb"></div><div class="hsh hsc"></div><canvas class="hy"></canvas><svg class="hfx" viewBox="0 0 60 60"><path d="M10 30 20 40M27 16l5 14M46 10l1 15"/></svg><canvas class="hc"></canvas><div class="hgrab" hidden></div></div><div class="hpct" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"></div></section>
+<section class="sec" id="projects" aria-labelledby="h-p"><div class="wk"><h2 id="h-p">Project</h2><button class="wk-all" type="button" tabindex="-1">View all</button><div class="wk-stage"><div class="wk-sh" aria-hidden="true"></div>
+<div class="wk-back" aria-hidden="true"><svg viewBox="0 -30 440 254" style="overflow:visible"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDFDFE"/><stop offset=".5" stop-color="#EFF1F5"/><stop offset="1" stop-color="#E3E6ED"/></linearGradient><linearGradient id="fr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#DDE1E9"/><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#C9CFDA"/></linearGradient><linearGradient id="fs" x1="0" y1="0" x2="1" y2=".75"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".22" stop-color="#fff" stop-opacity=".16"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/><stop offset=".60" stop-color="#fff" stop-opacity=".20"/><stop offset=".68" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path fill="#2046F5" d="M344 30V-40A9 9 0 0 1 353 -49H407A9 9 0 0 1 416 -40V30Z"/><path fill="#CDD3DE" transform="translate(0 2.500)" d="M6 40A26 26 0 0 1 32 14H408A26 26 0 0 1 434 40V194A28 28 0 0 1 406 222H34A28 28 0 0 1 6 194Z"/><path fill="url(#fg)" stroke="#D3D8E2" d="M6 40A26 26 0 0 1 32 14H408A26 26 0 0 1 434 40V194A28 28 0 0 1 406 222H34A28 28 0 0 1 6 194Z"/><path fill="none" stroke="#fff" stroke-width="2" d="M9 42A24 24 0 0 1 33 17H407A24 24 0 0 1 431 42"/></svg></div>
+<div class="wk-cards" role="group" aria-label="Projects"></div>
+<div class="wk-front" aria-hidden="true"><svg viewBox="0 0 440 180"><path fill="#C8CEDA" fill-opacity=".75" transform="translate(0 3)" d="M0 30A26 26 0 0 1 26 4H150C168 4 177 9 185 19L191 26.500C199 36 208 40 224 40H412A28 28 0 0 1 440 68V148A28 28 0 0 1 412 176H28A28 28 0 0 1 0 148Z"/></svg><div class="wk-glass"></div><svg viewBox="0 0 440 180"><path fill="url(#fs)" d="M0 30A26 26 0 0 1 26 4H150C168 4 177 9 185 19L191 26.500C199 36 208 40 224 40H412A28 28 0 0 1 440 68V148A28 28 0 0 1 412 176H28A28 28 0 0 1 0 148Z"/><path fill="none" stroke="#BFC6D3" stroke-opacity=".8" d="M0 30A26 26 0 0 1 26 4H150C168 4 177 9 185 19L191 26.500C199 36 208 40 224 40H412A28 28 0 0 1 440 68V148A28 28 0 0 1 412 176H28A28 28 0 0 1 0 148Z"/><path fill="none" stroke="url(#fr)" stroke-width="3" transform="translate(2.800 2) scale(.990 .974)" d="M0 30A26 26 0 0 1 26 4H150C168 4 177 9 185 19L191 26.500C199 36 208 40 224 40H412A28 28 0 0 1 440 68V148A28 28 0 0 1 412 176H28A28 28 0 0 1 0 148Z"/></svg><span class="wk-open">Open</span></div>
+<button class="wk-hit" type="button" aria-expanded="false" aria-label="Open the project folder"></button><div class="wk-nav"><button type="button" class="rnd prev" tabindex="-1" aria-label="Previous project"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" class="rnd next" tabindex="-1" aria-label="Next project"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div></section>
+<section class="sec" id="side" aria-labelledby="h-v"><div class="aps"><h2 id="h-v">Vibe coding</h2><ul class="vb" aria-labelledby="h-v"></ul></div></section>
+<section class="sec" id="about" aria-labelledby="h-a"><div class="ab2"><div class="hang"><div class="swing"><div class="strap"></div><img class="clip" src="assets/clip.webp" alt="" width="80" height="68"><button class="badge" type="button" aria-pressed="false" aria-label="YEYIWON. Frontend, Cloud, Automation. Turn the badge over"><span class="flip"><span class="face f1"><img src="assets/cat-front.webp" alt=""><b>YEYIWON</b><i></i><em>Frontend<br>Cloud<br>Automation</em></span><span class="face f2"><b>Now</b><em lang="ko">서버 개발 중<br>바이브코딩 하는 중</em><i></i><em>Studying AWS</em></span></span></button></div></div>
+<div class="cv" lang="ko"><h2 id="h-a" lang="en">About</h2><p class="intro">프론트엔드 개발 경험을 바탕으로 <br>서버 개발을 공부하고 있습니다. <br>AI와 함께 필요한 도구와 사이트를 만듭니다.</p><ul class="quiet" aria-label="Certificates"><li><time>2023</time>정보처리기사</li><li><time>2022</time>리눅스마스터 2급</li><li><time>2021</time>네트워크관리사 2급</li></ul></div></div></section>
+<section class="sec" id="skills" aria-labelledby="h-s"><div class="shead"><h2 id="h-s">Skills</h2><div class="tabs" role="tablist" aria-label="Skill groups"><i class="tdot" aria-hidden="true"></i></div></div><div class="shelf" id="shelf" role="tabpanel"></div></section>
+<section class="sec" id="connect" aria-labelledby="h-c"><h2 id="h-c">Connect</h2>
+<div class="dockwrap fl"><div class="dock"><button class="opener" type="button" aria-expanded="false" aria-controls="links"><svg class="ln c" viewBox="0 0 32 32"><use href="#mail"/></svg><span>Contact</span></button>
+<div class="links" id="links" hidden><a href="mailto:4576874@gmail.com" data-k="mail" aria-label="Email 4576874@gmail.com"><svg class="ln" viewBox="0 0 32 32"><use href="#mail"/></svg><span>4576874@gmail.com</span><svg class="up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a><a href="https://github.com/yeyiwon" target="_blank" rel="noopener" data-k="git"><span class="gi"></span><span>GitHub</span><svg class="up" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a><button type="button" data-k="cv" aria-disabled="true"><svg class="ln" viewBox="0 0 32 32"><path d="M7 3h12l7 7v19H7zM19 3v7h7M12 16h9M12 21h9"/></svg><span>Resume</span></button></div></div><p class="say" role="status"></p></div></section>
+</main>
+<div id="trip" aria-hidden="true"><canvas></canvas><svg><polyline class="t0"/><polyline class="t1"/><polyline class="t2"/></svg><div class="shadow sb"></div><div class="shadow sc"></div><div class="cat"><canvas></canvas></div><div class="ball"><img src="assets/yarn.webp" alt=""><i></i></div></div>
+<button class="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><circle class="go" cx="26" cy="26" r="24" pathLength="1"/><path d="M26 34V18.500M18.500 26 26 18.500l7.500 7.500"/></svg></button>
+<button class="hskip" type="button" hidden>Skip</button>
+<div class="wd" role="dialog" aria-labelledby="wd-t" hidden><div class="wd-bg"></div><div class="wd-sc"></div><button class="wd-x" type="button" aria-label="Close project"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="wl" role="dialog" aria-labelledby="wl-t" hidden><div class="wl-bg"></div><div class="wl-sc"><div class="wl-in"><h2 id="wl-t">Project</h2><ul class="wl-g"></ul></div></div><button class="wd-x wl-x" type="button" aria-label="Close the list"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="folder" viewBox="0 0 32 32"><path d="M3 9.5V24a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3V11.500a3 3 0 0 0-3-3H16l-3-3.500H6a3 3 0 0 0-3 3z" fill="none" stroke="#2046F5" stroke-width="2.4" stroke-linejoin="round"/></symbol><symbol id="mail" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="20" rx="3"/><path d="M4 8.500 16 18 28 8.500"/></symbol></svg>
+<script src="gsap.min.js"></script><script src="icons.js"></script><script src="cat.js"></script><script src="yarn.js"></script><script src="data.js"></script><script src="herocat.js"></script><script src="hero.js"></script><script src="work.js"></script><script src="apps.js"></script><script src="app.js"></script></body></html>
