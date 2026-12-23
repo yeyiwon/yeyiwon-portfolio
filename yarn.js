@@ -43,10 +43,11 @@ void main(){float l=length(p);if(l>1.09)discard;vec3 e=vec3(p/max(l,.001),0.)*M;
       this.tx = this.imgs.map((im, k) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_CUBE_MAP, t); const S = im.width / 3, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d', { willReadFrequently: true });
         for (let i = 0; i < 6; i++) { x.drawImage(im, -(i % 3) * S, -(i / 3 | 0) * S); gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c); }
         gl.generateMipmap(gl.TEXTURE_CUBE_MAP); gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; });
-      this.ok = true; if (this.w) this.size(this.w, this.h); return true;
+      this.ok = true; if (this.w) { const w = this.w; this.w = 0; this.size(w, this.h); } return true;
     }
-    async load(a, b) { this.imgs = await Promise.all([a, b].map(async u => { const i = new Image(); i.src = u; await i.decode(); return i; })); return this.init(); }
-    size(w, h) { this.w = w; this.h = h; this.dpr = Math.min(devicePixelRatio || 1, 2); this.cv.width = Math.round(w * this.dpr); this.cv.height = Math.round(h * this.dpr); this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px'; if (this.ok) this.gl.viewport(0, 0, this.cv.width, this.cv.height); }
+    /* both canvases use the same two pictures: they are fetched and decoded once */
+    async load(a, b) { this.imgs = await Promise.all([a, b].map(u => Y.pics[u] ||= (async () => { const i = new Image(); i.src = u; await i.decode(); return i; })())); return this.init(); }
+    size(w, h) { const d = Math.min(devicePixelRatio || 1, Y.cap, Math.sqrt(4.6e6 / Math.max(1, w * h))); if (w === this.w && h === this.h && d === this.dpr) return; this.w = w; this.h = h; this.dpr = d; this.cv.width = Math.round(w * this.dpr); this.cv.height = Math.round(h * this.dpr); this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px'; if (this.ok) this.gl.viewport(0, 0, this.cv.width, this.cv.height); }
     spin(x, y, z, a) { const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l; const c = Math.cos(a), s = Math.sin(a), t = 1 - c, R = [t * x * x + c, t * x * y + s * z, t * x * z - s * y, t * x * y - s * z, t * y * y + c, t * y * z + s * x, t * x * z + s * y, t * y * z - s * x, t * z * z + c], M = this.M, o = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o[i * 3 + j] = R[j] * M[i * 3] + R[3 + j] * M[i * 3 + 1] + R[6 + j] * M[i * 3 + 2];
       if ((this.k = (this.k || 0) + 1) % 200 === 0) { const n = (a, b, c) => { const l = Math.hypot(o[a], o[b], o[c]); o[a] /= l; o[b] /= l; o[c] /= l; }; n(0, 1, 2); n(3, 4, 5); n(6, 7, 8); } this.M = o; }
     draw(strands, balls) {
@@ -64,5 +65,6 @@ void main(){float l=length(p);if(l>1.09)discard;vec3 e=vec3(p/max(l,.001),0.)*M;
       for (const ball of balls) if (ball.y > T - 200 && ball.y < B + 200) { const p = this.pb; gl.useProgram(p.p); gl.bindBuffer(gl.ARRAY_BUFFER, this.qb); const a = p.a('a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform2f(p.u.res, this.w, this.h); gl.uniform2f(p.u.c, ball.x, ball.y - T); gl.uniform1f(p.u.r, ball.r); gl.uniform1f(p.u.alp, ball.al ?? 1); gl.uniform1f(p.u.dpr, this.dpr); gl.uniformMatrix3fv(p.u.M, false, ball.M || this.M); gl.uniform1i(p.u.nt, 0); gl.uniform1i(p.u.at, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(a); }
     }
   }
+  Y.pics = {}; Y.cap = 2; /* sharpness; app.js lowers it on a device that cannot keep up */
   return Y;
 })();

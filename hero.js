@@ -103,8 +103,13 @@ window.Hero = (() => {
   function jump(h) { if (K.jump) return; K.jump = gsap.timeline({ onComplete() { K.jump = null; } }).to(pose, { squash: .8, duration: .10, ease: 'power2.out' }).to(pose, { squash: 0, air: .75, duration: .12 }, .10).to(K, { z: h * tall, duration: .24, ease: 'power2.out' }, .10).to(K, { z: 0, duration: .24, ease: 'power2.in' }, .34).to(pose, { air: 0, duration: .10 }, .50).to(pose, { squash: .9, duration: .08 }, .57).to(pose, { squash: 0, duration: .34, ease: 'power2.out' }, .65); }
 
   /* ---------- the frame ---------- */
-  const L = { x: 0, v: 0, r: 0, al: 1, goal: 0, live: false }; let eye = null;
+  const L = { x: 0, dy: 0, v: 0, r: 0, al: 1, goal: 0, live: false }; let eye = null;
+  /* resting, only the breath moves: half the frames are enough. The thread and the ball are drawn again only when they moved */
+  let held = 0, bk = '', DX = new Float32Array(N), DY = new Float32Array(N);
+  const resting = () => !intro && (st === 'IDLE' || st === 'LIE') && !B.drag && B.rest > 30 && !K.v && !K.jump && !R.pin && pose.blink === 0 && pose.reach < .01 && t > .8;
+  function moved(balls) { let k = dirty ? 'x' : ''; for (const b of balls) k += (+b.x).toFixed(1) + ',' + (+b.y).toFixed(1) + ',' + b.r.toFixed(1) + ',' + b.al.toFixed(2) + ';'; k += line.n > 2; let m = k !== bk; if (!m) for (let i = 0; i < N; i++) if (Math.abs(X[i] - DX[i]) + Math.abs(Y[i] - DY[i]) > .12) { m = true; break; } if (m) { bk = dirty ? '' : k; dirty = false; DX.set(X); DY.set(Y); } return m; }
   function frame(_, dms) {
+    if (resting()) { held += dms; if (held < 30) return; dms = held; } held = 0;
     const dt = Math.min(dms, 50) / 1000, T = dt * 60, x0 = K.x; last += dms;
     if (L.live) chase(dt, T); if (B.here && !calm) { ball(T); }
     if (!calm) { if (!intro || st === 'APPROACH' || st === 'PIN_YARN' || st === 'RELEASE') brain(T, dt); else t += dt; } else if (B.here) { const d = toBall(); aim({ yaw: d * .8 }); if (B.drag) ball(T); else if (B.y > 0 || B.vx) ball(T); }
@@ -120,7 +125,7 @@ window.Hero = (() => {
     if (B.here) { balls.push({ x: B.x, y: F - rb * .94 - B.y, r: rb, al: 1 }); shx = B.x; shy = F; shr = rb; sho = 1 - cl(B.y / (rb * 4)) * .85; const g = grab.style; g.transform = `translate3d(${B.x}px,${F - rb * .94 - B.y}px,0)`; }
     sB.style.opacity = sho; sB.style.transform = `translate3d(${shx + shr * .14}px,${shy}px,0) scale(${shr / 34 * (1 + (1 - sho) * .5)},${shr / 40})`;
     if (R.show) { if (L.live || st === 'STOP') { R.floor = F0 - 1; rope(L.x, F0 - r0 * .14, T, false); } else if (B.here) { R.floor = F; if (calm) { const s = K.x > B.x ? -1 : 1; if (!B.drag && !B.y) lay(B.x, F, B.x + s * (small ? 90 : 190)); else rope(B.x, F - B.y - rb * .16, T, B.y > 6); } else rope(B.x, F - B.y - rb * .10, T, B.y > 6 && !R.pin); } strand(); } else line.n = 0;
-    line.rad = small ? 2.1 : 2.7; if (yarn.ok) yarn.draw(line.n > 2 ? [line] : [], balls); else if (B.here || L.al > .01) flat(balls);
+    line.rad = small ? 2.1 : 2.7; if (yarn.ok) { if (moved(balls)) yarn.draw(line.n > 2 ? [line] : [], balls); } else if (B.here || L.al > .01) flat(balls);
   }
   /* no WebGL: the same scene with a plain 2D line and the still picture of the ball */
   let c2 = null, im2 = null; function flat(balls) { if (!c2) { const c = document.createElement('canvas'); c.className = 'hy'; yCv.replaceWith(c); c2 = c.getContext('2d'); im2 = new Image(); im2.src = 'assets/yarn.webp'; } const c = c2.canvas, d = Math.min(devicePixelRatio || 1, 2); if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); } c2.setTransform(d, 0, 0, d, 0, 0); c2.clearRect(0, 0, W, H); if (line.n > 2) { c2.beginPath(); for (let i = 0; i < line.n; i++) c2.lineTo(line.X[i], line.Y[i]); c2.strokeStyle = '#1F45FF'; c2.lineWidth = line.rad * 1.7; c2.lineJoin = c2.lineCap = 'round'; c2.stroke(); } for (const b of balls) if (im2.complete && im2.naturalWidth) { c2.save(); c2.globalAlpha = b.al; c2.translate(b.x, b.y); c2.rotate(b.x / b.r); c2.drawImage(im2, -b.r, -b.r, b.r * 2, b.r * 2); c2.restore(); } }
@@ -155,7 +160,7 @@ window.Hero = (() => {
   /* the letters keep the room of their final weight, so nothing, least of all the dot, shifts while they grow bold */
   const lock = on => letters.forEach(l => { const p = l.parentNode; p.style.width = ''; }) || (on && letters.map(l => l.getBoundingClientRect().width).forEach((w, i) => { letters[i].parentNode.style.width = w / parseFloat(getComputedStyle(letters[i]).fontSize) + 'em'; }));
   const mark = () => { fx.style.transform = `translate3d(${K.x - 150 * u}px,${K.g - K.z - 400 * u}px,0) scale(${u * 2.1})`; };
-  let opened = false; function open() { if (opened) return; opened = true; onDone(); }
+  let opened = false, unstay = () => {}; function open() { if (opened) return; opened = true; unstay(); onDone(); }
   function newYarn() {
     const x = plan.x = W * (small ? .47 : .56), a = -rb * 1.3; B.here = true; grab.hidden = false; B.x = a; B.y = 0; B.roll = true; R.show = true; R.least = 90; R.wind = .10; R.most = Math.max(120, x - W * (small ? .06 : .14)); lay(a, F, a - 60); const o = { x: a }, D = cl((x - a) / 330, 1.3, 2.5);
     tl = gsap.timeline().to(o, { x, duration: D, ease: 'sine.out', onUpdate() { yarn.spin(0, .22, 1, (o.x - B.x) / rb); B.x = o.x; } }, 0).call(() => { B.roll = false; }, null, D)
@@ -179,14 +184,14 @@ window.Hero = (() => {
   grab.addEventListener('pointerup', up); grab.addEventListener('pointercancel', up); grab.addEventListener('lostpointercapture', up);
   addEventListener('pointermove', e => { eye = e.pointerType === 'mouse' && e.clientY + scrollY < H ? [e.clientX, e.clientY] : null; }, { passive: true }); document.addEventListener('pointerleave', () => eye = null);
   function wake() { const need = L.r && vis && !document.hidden; if (need && !on) { on = true; gsap.ticker.add(frame); } else if (!need && on) { on = false; gsap.ticker.remove(frame); if (B.drag) up(); } }
-  new IntersectionObserver(es => { vis = es.at(-1).isIntersecting; if (on || L.r) wake(); }).observe(hero); document.addEventListener('visibilitychange', wake);
-  addEventListener('resize', () => { if (!L.r) return; const w = W, f = F; measure(); if (W !== w || F !== f) { const k = W / (w || W); if (B.here) { B.x = cl(B.x * k, rb + 8, W - rb - 8); if (!L.live && K.g > F0 + 60 || !intro) K.g = F + 2; if (!intro) { K.x = cl(K.x * k, 215 * u, W - 215 * u); if (R.pin) letGo(); if (st === 'PIN_YARN') set('RELEASE'); lay(B.x, F, B.x - (small ? 90 : 200)); } } if (!L.live && L.al > 0) L.x = dotC[0]; } });
+  new IntersectionObserver(es => { vis = es.at(-1).intersectionRatio > .01; if (on || L.r) wake(); }, { threshold: [0, .012, .05] }).observe(hero); document.addEventListener('visibilitychange', wake);
+  addEventListener('resize', () => { if (!L.r || (W === document.documentElement.clientWidth && H === hero.offsetHeight)) return; /* the address bar of a phone coming and going is not a new size */ const w = W, f = F; measure(); if (W !== w || F !== f) { const k = W / (w || W); if (B.here) { B.x = cl(B.x * k, rb + 8, W - rb - 8); if (!L.live && K.g > F0 + 60 || !intro) K.g = F + 2; if (!intro) { K.x = cl(K.x * k, 215 * u, W - 215 * u); if (R.pin) letGo(); if (st === 'PIN_YARN') set('RELEASE'); lay(B.x, F, B.x - (small ? 90 : 200)); } } if (!L.live && L.al > 0) L.x = dotC[0]; } });
 
-  return { cat, yarn, measure, finish, wake, state: () => st, log, B, K, R, pose, get geo() { return { dotC, dotR, F, F0, rb, r0, LMAX, u, W, H, L }; }, frame,
+  return { cat, yarn, sharp() { if (L.r && W) { yarn.size(W, H); dirty = true; if (!on) paint(1); } }, measure, finish, wake, state: () => st, log, B, K, R, pose, get geo() { return { dotC, dotR, F, F0, rb, r0, LMAX, u, W, H, L }; }, frame,
     /* the two things the scene itself needs */
-    ready: () => Promise.all([cat.load('assets/cat-rig.webp'), yarn.load('assets/yarn-n.webp', 'assets/yarn-a.webp').catch(() => false)]),
+    ready: () => Promise.all([cat.load('assets/cat-rig.webp'), yarn.load('assets/yarn-n2.webp', 'assets/yarn-a2.webp').catch(() => false)]),
     begin(o) { calm = o.calm; onDone = o.done; got = o.progress; letters = o.letters; dot = o.dot; intro = true; measure(); L.r = r0; yarn.onback = () => { dirty = true; };
       if (calm || o.jump) { L.al = 0; L.r = r0; finish(); vis = scrollY < H; wake(); if (!vis) paint(1); return; }
       lock(true); gsap.set(letters, { yPercent: 140, fontWeight: 300 }); dot.style.visibility = 'hidden'; gsap.set(late[0], { opacity: 0, x: -6 }); gsap.set(late[1], { opacity: 0, y: 8 }); measure(); L.r = r0; L.x = -r0 * 1.2; L.al = 1; L.live = true; K.x = L.x - r0 - 12 - 236 * u; K.v = 3; pose.run = 1; K.g = F0 + 2; pose.yaw = 1; R.show = true; R.floor = F0 - 1; R.least = 60; R.most = W + 400; lay(L.x, F0 - 1, L.x - 60); set('CHASE'); skipB.hidden = false;
-      skipB.onclick = finish; addEventListener('keydown', e => e.key === 'Escape' && finish()); /* scrolling does not cut the scene short: the page waits until the name stands. Only Skip and Esc do */ const stay = e => { if (!opened) e.preventDefault(); }; addEventListener('wheel', stay, { passive: false }); addEventListener('touchmove', stay, { passive: false }); wake(); } };
+      skipB.onclick = finish; addEventListener('keydown', e => e.key === 'Escape' && finish()); /* scrolling does not cut the scene short: the page waits until the name stands. Only Skip and Esc do */ const stay = e => { if (!opened) e.preventDefault(); }; for (const n of ['wheel', 'touchmove']) addEventListener(n, stay, { passive: false }); unstay = () => { for (const n of ['wheel', 'touchmove']) removeEventListener(n, stay, { passive: false }); }; wake(); } };
 })();

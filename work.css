@@ -135,3 +135,12 @@
 @media(max-width:760px){#connect{min-height:100svh;padding-top:86px}#connect .dockwrap{min-height:200px;margin-top:18px}.quiet{margin-top:18px}.quiet li{font-size:15.5px;padding:12px 0}.quiet time{width:66px;font-size:13.5px}
 #shelf{height:440px}.grp.all{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 16px}.grp.all .tool{width:auto!important}.grp.all .lev{width:100%;height:auto;border-radius:15px}.grp.all .tool svg{width:46%;height:46%}.grp.all .tool b{font-size:11px;margin-top:6px;margin-inline:-10px;line-height:15px}}
 @media(max-width:760px){.dock{height:64px}#connect .links{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}#connect .links [data-k=mail]{grid-column:1/-1;font-size:20px}#connect .links>*{padding:17px 18px;font-size:16.5px;border-radius:20px}.links .up{right:15px;top:15px}#connect .links .ln,#connect .links .gi,#connect .links .gi svg{width:25px;height:25px}}
+
+/* phones: nothing that has to be blurred again on every frame of a scroll, and the ball is the only thing that takes a finger away from the page */
+.tgrab{position:absolute;z-index:3;left:-50px;top:-50px;width:100px;height:100px;border-radius:50%;pointer-events:none;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+@media(hover:none){nav{background:rgba(255,255,255,.95);backdrop-filter:none;-webkit-backdrop-filter:none}.wd-x{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}}
+.lite nav{background:rgba(255,255,255,.95);backdrop-filter:none;-webkit-backdrop-filter:none}
+.lite .wk-glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(180deg,rgba(252,253,254,.90),rgba(228,233,242,.96))}
+/* a finger needs more room than the eye: the small buttons keep their looks and answer 44px or more */
+@media(hover:none){nav a,.tab,.brand{position:relative}nav a:after,.tab:after,.brand:after{content:"";position:absolute;inset:-6px -2px}.brand:after{inset:-6px -12px}}
+#side{scroll-margin-top:56px}

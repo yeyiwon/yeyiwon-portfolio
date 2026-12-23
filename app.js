@@ -15,7 +15,7 @@ const letters = $$('.c>span', wm), iEl = letters[3];
 const trip = $('#trip'), lines = $$('polyline', trip), ballEl = $('.ball', trip), ballImg = $('.ball img', trip), catEl = $('.cat', trip);
 const rig = new CatRig($('canvas', catEl)), pose = rig.s, sb = $('.sb', trip), sc = $('.sc', trip), yarn = new Yarn($('canvas', trip)); let gl = false;
 let W = 0, H = 0, PX = [], PY = [], D = [], V = [], N = 0, I0 = 0, maxScroll = 1, catH = 120, R = 34, BIG = 2.2, BR = 60, TH = 3.6, STOPS = [], rowY = 0, rowH = 1, small = false;
-const OV = 140, STEP = 4;
+const M0 = 110, OV = 140, STEP = 4;
 const docTop = el => { let y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
 function catmull(P) {
   const Q = [[2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]], ...P, [2 * P.at(-1)[0] - P.at(-2)[0], 2 * P.at(-1)[1] - P.at(-2)[1]]], o = [];
@@ -51,13 +51,22 @@ function measure() {
     i = find(i, j => PY[j] >= FL[k] - 1.2 && Math.abs(PX[j] - (c + (k % 2 ? -1 : 1) * A)) < 5); K.push([lerp(s, t, b), i]); if (last) iEnd = i; KR.push(i); K.push([t, i]); s = t; }
   BOX = [];
   if (!kt.tl?.isActive()) kt.x = seat(kt.k);
-  trip.style.height = Math.min(docH, H + 2 * OV) + 'px'; yarn.size(W, Math.min(docH, H + 2 * OV)); place();
+  layH = 0; force = true; place();
   { const q = catH / 420, e = rig.cv.style; e.width = 640 * q + 'px'; e.height = 500 * q + 'px'; e.left = -320 * q + 'px'; e.top = -490 * q + 'px'; }
 }
 /* text without a panel of its own: everything on the floor fades back while it passes behind */
 const veil = (x, y, m, lo) => { let v = 1; for (const [a, b, c, d] of BOX) { const q = clamp(1 - Math.max(a - x, x - c, b - y, y - d, 0) / m); v = Math.min(v, lerp(1, lo, ease(q))); } return v; };
-/* the drawing layer is glued to the page, so it never lags behind the scroll */
-function place() { base = clamp(scrollY - OV, 0, Math.max(0, docH - H - 2 * OV)); yarn.top = base; trip.style.transform = `translate3d(0,${base - lift}px,0)`; }
+/* the drawing layer lies on the floor the pair stands on, just high enough for a jump, and scrolls with the page by itself: nothing is drawn again for a scroll.
+   Only while the ball is held or in the air does it cover the window */
+let layH = 0, high = false, lieT = 0, gk = '', force = true; const LX = new Float32Array(M0), LY = new Float32Array(M0);
+/* has the thread or the ball really moved since it was last drawn? */
+function moved() { const k = ball.x.toFixed(1) + ',' + ball.y.toFixed(1) + ',' + ball.r + ',' + ball.al + ',' + line.n + ',' + layH + ',' + base; let m = force || k !== gk; for (let i = 0; !m && i < line.n; i++) m = Math.abs(line.X[i] - LX[i]) + Math.abs(line.Y[i] - LY[i]) > .16; if (m) { gk = k; force = false; for (let i = 0; i < line.n; i++) { LX[i] = line.X[i]; LY[i] = line.Y[i]; } } return m; }
+const band = () => Math.round(catH * kt.big * 1.5 + catH * 1.2 + 110);
+function place() {
+  const b = band(); if (F.drag || F.y + ball.r * 2 + 90 > b) high = true; else if (high && (!F.on || F.rest > 20)) high = false;
+  const h = Math.min(docH, high ? H + 2 * OV : b), y = Math.round(clamp(high ? scrollY - OV : FL[kt.k] + 76 - b, 0, Math.max(0, docH - h)));
+  if (h !== layH) { layH = h; trip.style.height = h + 'px'; yarn.size(W, h); } if (y !== base || !trip.style.transform) { base = y; trip.style.transform = `translate3d(0,${y}px,0)`; } yarn.top = y;
+}
 const docLeft = el => { let x = 0; while (el) { x += el.offsetLeft; el = el.offsetParent; } return x; };
 const at = i => { i = clamp(i, 0, N); const a = i | 0, f = i - a, b = Math.min(N, a + 1); return [lerp(PX[a], PX[b], f), lerp(PY[a], PY[b], f)]; };
 const tanY = i => { const [a, b] = at(i - 5), [c, d] = at(i + 5); return (d - b) / (Math.hypot(c - a, d - b) || 1); };
@@ -75,6 +84,7 @@ const line = { X: [], Y: [], F: [], n: 0, a: 0, s0: 0, rad: 4, end: 0 }, ball = 
 function gfx() {
   place();
   if (!trip.classList.contains('on')) trip.classList.add('on');
+  const mv = moved(); if (mv) lieT = performance.now(); else return;
   if (gl && yarn.ok) return yarn.draw([line], [ball]);
   const o = []; for (let i = 0; i < line.n; i++) o.push(line.X[i].toFixed(1) + ',' + (line.Y[i] - base).toFixed(1)); const p = o.join(' '); for (const l of lines) l.setAttribute('points', p);
   ballEl.style.transform = `translate(${ball.x}px,${ball.y - base}px) scale(${ball.r / 50})`; ballImg.style.transform = `rotate(${rot}rad)`;
@@ -115,7 +125,7 @@ let mp = null; addEventListener('pointermove', e => {
   if (mp) { const vx = x - mp[0], vy = y - mp[1], sp = Math.hypot(vx, vy); if (sp > 1) { let hit = false; for (let i = 4; i < M; i++) { const qx = RX[i] - mp[0], qy = RY[i] - mp[1], t = clamp((qx * vx + qy * vy) / (sp * sp)), d = Math.hypot(qx - vx * t, qy - vy * t); if (d < 22) { const w = 1 - d / 22; OX[i] -= clamp(vx * .16, -3, 3) * w; OY[i] += Math.min(3.2, sp * .16) * w; hit = true; } } if (hit) wake(); } } mp = [x, y];
 }, { passive: true });
 
-let lastS = -1, quiet = 0, pv = 0, sY = 0, mode = 'load', lastI = 0, hop = 0, vel = 0, still = 0, dir = 1, turn = 1, pos = 0, cat = 0, step = 0, gait = 0, back = 0, rest = 0, running = false, poke = 0;
+let asleep = false, lastS = -1, quiet = 0, pv = 0, sY = 0, mode = 'load', lastI = 0, hop = 0, vel = 0, still = 0, dir = 1, turn = 1, pos = 0, cat = 0, step = 0, gait = 0, back = 0, rest = 0, running = false, poke = 0;
 const seg = (v, a, b) => ease(clamp((v - a) / (b - a)));
 /* the game. Tap the ball, or the floor, and it rolls there with the cat after it. At the end of the page the cat plays on its own */
 const P = { on: false, w: 0, b: 0, c: 0, j: 0, yaw: 0, h: 0, s: 0, tl: null };
@@ -151,7 +161,9 @@ function play(d, again) {
   const u = e + 1.7; t.add(() => blink(), e + .9).to(P, { yaw: d * .7, duration: .35, ease: 'sine.inOut' }, u).to(pose, { squash: 1, duration: .20, ease: 'power2.out' }, u + .4).to(pose, { squash: 0, duration: .14 }, u + .60)
     .to(P, { c: E + d * g, duration: .62, ease: 'sine.inOut' }, u + .60).to(P, { j: 1, duration: .31, ease: 'power2.out', yoyo: true, repeat: 1 }, u + .60).to(pose, { squash: .7, duration: .10, ease: 'power2.out' }, u + 1.22).to(pose, { squash: 0, duration: .35, ease: 'power2.out' }, u + 1.32).to(P, { yaw: -d * .5, duration: .45, ease: 'sine.inOut' }, u + 1.25).add(() => P.on && play(-d), u + 4.5);
 }
-addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length === 1 && !skipT(e.target) && onBall(t.clientX, t.clientY, 22)) e.preventDefault(); }, { passive: false });
+/* a finger on the ball holds the ball; anywhere else the page scrolls at once, without asking this script first */
+const tg = document.createElement('div'); tg.className = 'tgrab'; $('main').append(tg); let tgOn = null;
+const handle = () => { const on = kt.k > 0 && !calm.matches && (F.drag || F.y < 60); if (on !== tgOn) { tgOn = on; tg.style.pointerEvents = on ? 'auto' : 'none'; } tg.style.transform = `translate3d(${ball.x}px,${ball.y}px,0) scale(${(ball.r + 20) / 50})`; };
 addEventListener('mousedown', e => { if (!skipT(e.target) && onBall(e.clientX, e.clientY, 14)) e.preventDefault(); });
 addEventListener('pointerdown', e => {
   if (mode !== 'trip' || kt.k === 0 || calm.matches || e.button || skipT(e.target)) return; const x = e.clientX, y = e.clientY + scrollY;
@@ -192,6 +204,8 @@ function frame(_, dms) {
   /* which floor is on screen? The pair moves there only when its own floor is out of sight and the page is still */
   { const inV = f => f > scrollY + H * .30 && f < scrollY + H + 6, a = FL.findIndex((f, i) => i && inV(f)), gone = !inV(FL[kt.k]); if (Math.abs(scrollY - lastS) > .5) quiet = 0; else quiet += dms; lastS = scrollY; if (gone && a >= 0 && quiet > 140) settle(a); pos = KR[kt.k]; }
   const home = true, busy = !!kt.tl?.isActive(), fk = kt.k;
+  /* out of sight, or asleep on its floor: the page may scroll, there is nothing to work out or to draw */
+  { const f = FL[kt.k], out = f < scrollY - 90 || f - band() > scrollY + H; if (asleep || (out && !busy && !F.drag)) { if (quiet > 400) { gsap.ticker.remove(frame); running = false; } return; } }
   const k = big1(kt.k) ? 0 : 1;
   const px = restX(kt.k), py = kt.k ? FL[kt.k] : at(pos)[1], tx = tanX(pos), ty = tanY(pos), r = lerp(BR, R, k), ds = pos - lastI; lastI = pos; vel = lerp(vel, ds * STEP, soft(.75));
   const big = kt.big, ax = kt.x, ay = FL[kt.k];
@@ -209,23 +223,25 @@ function frame(_, dms) {
   pose.yaw = calm.matches ? 0 : lerp(pose.yaw, turnTo, soft(.80)); if (Math.abs(pose.yaw - turnTo) < .004) pose.yaw = turnTo; pose.ear = lerp(pose.ear, clamp((pose.yaw - y0) / Math.max(T, .01) * -14, -1, 1), soft(.80)); if (Math.abs(pose.ear) < .004) pose.ear = 0;
   const low = kt.k === 2 && H < 740 ? .35 : 1; /* stays under the buttons when the window is short */ const up = P.j * catH * .92 * P.w + (Math.sin(Math.PI * poke) * .14 + kt.j * .24 * low) * catH * big; pose.air = Math.max(hopT, kt.j * .7); rig.draw();
   const al = veil(cx, ay - catH * .5, 54, 0); catEl.style.opacity = al;
-  paintCat(cx, ay + 3, 0, big, big, (1 - clamp(up / catH / big) * .55) * al, up); gfx();
-  if ((!P.w || (F.on && F.rest > 60 && !F.cv && !P.j && !F.hop?.isActive())) && ropeE < .03 && !bO.x && !busy && quiet > 400 && sY === goal && Math.abs(vel) < .02 && gait === 0 && pose.lean === 0 && still > 600 && pose.yaw === turnTo && pose.ear === 0 && pose.air === 0 && !poke) { gsap.ticker.remove(frame); running = false; }
+  paintCat(cx, ay + 3, 0, big, big, (1 - clamp(up / catH / big) * .55) * al, up); gfx(); handle();
+  if ((!P.w || (F.on && F.rest > 60 && !F.cv && !P.j && !F.hop?.isActive())) && performance.now() - lieT > 300 && !bO.x && !busy && Math.abs(vel) < .02 && gait === 0 && pose.lean === 0 && still > 900 && pose.yaw === turnTo && pose.ear === 0 && pose.air === 0 && !poke) asleep = true;
 }
  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { eye = e.clientX; const on = mode === 'trip' && !calm.matches && Math.hypot(e.clientX - ball.x, e.clientY + scrollY - ball.y) < ball.r + 14; if (on !== body.classList.contains('grab')) body.classList.toggle('grab', on); wake(); } }, { passive: true }); document.addEventListener('pointerleave', () => { eye = null; wake(); });
-const wake = () => { if (!running && mode === 'trip') { running = true; still = 0; gsap.ticker.add(frame); } };
-addEventListener('scroll', wake, { passive: true });
+const run = () => { if (!running && mode === 'trip') { running = true; gsap.ticker.add(frame); } }, wake = () => { if (asleep || !running) still = 0; asleep = false; run(); };
+addEventListener('scroll', run, { passive: true });
 /* a small answer when you tap near the cat */
 addEventListener('pointerdown', e => { if (mode !== 'trip' || kt.k === 0 || calm.matches || poke || e.target.closest('a,button,input')) return; const m = sc.getBoundingClientRect(), x = m.left + m.width / 2; if (Math.abs(e.clientX - x) < catH * .7 && e.clientY < m.bottom && e.clientY > m.top - catH * BIG) { const o = { v: 0 }; wake(); gsap.to(o, { v: 1, duration: .5, ease: 'sine.inOut', onUpdate() { poke = o.v; }, onComplete() { poke = 0; } }); } });
 
 /* ---------- loading and hero live in hero.js; here only the real progress of the page is counted ---------- */
 const load = {};
 function loader() {
-  const urls = [...new Set([...$$('img').map(i => i.getAttribute('src')), ...PROJECTS.map(p => p.src).filter(Boolean)])]; let ok = 0; const jobs = [...urls.map(u => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = u; })), document.fonts.ready, yarnReady, rigReady], t0 = performance.now();
+  const urls = [...new Set([...$$('img:not([loading=lazy])').map(i => i.getAttribute('src')), ...PROJECTS.map(p => p.src).filter(Boolean)])]; let ok = 0; const jobs = [...urls.map(u => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = u; })), document.fonts.ready, yarnReady, rigReady], t0 = performance.now();
   jobs.forEach(p => p.then(() => ok++)); const progress = () => performance.now() - t0 > 9000 ? 1 : ok / jobs.length;
   Hero.begin({ calm: calm.matches, jump: scrollY > innerHeight * .5 || location.hash.length > 1, letters, dot: $('.wm .d'), progress, done() { body.classList.remove('loading'); start(); Work.deep(); } });
 }
-function start() { mode = 'trip'; lift = 0; measure(); trip.classList.add('away'); sY = scrollY; pos = cat = lastI = clamp(idxOf(sY), I0, N); dir = turn = 1; vel = gait = 0; still = 0; bx0 = PX[Math.round(pos)]; kt.big = szOf(kt.k); kt.x = cx0 = seat(kt.k); P.w = 0; P.on = false; pos = lastI = KR[0]; bx0 = restX(kt.k); if (!RX[0]) lay(PX[Math.round(pos)], PY[Math.round(pos)], PX[Math.round(pos)] - 90); wake(); if (!calm.matches) idle(); }
+/* a phone that falls behind gets a slightly softer thread and a plain folder front instead of dropped frames */
+function pace() { let n = 0, sum = 0, last = 0; gsap.ticker.add((_, d) => { if (document.hidden || d > 250) return; if (!running && scrollY > H) return; sum += d; if (++n < 70) return; const a = sum / n; n = sum = 0; if (a < 25 || last > 1) return; last++; Yarn.cap = [1.5, 1.2][last - 1]; if (last > 1) body.classList.add('lite'); layH = 0; force = true; if (mode === 'trip') { place(); asleep = false; wake(); } Hero.sharp(); }); }
+function start() { setTimeout(pace, 2500); mode = 'trip'; lift = 0; measure(); trip.classList.add('away'); sY = scrollY; pos = cat = lastI = clamp(idxOf(sY), I0, N); dir = turn = 1; vel = gait = 0; still = 0; bx0 = PX[Math.round(pos)]; kt.big = szOf(kt.k); kt.x = cx0 = seat(kt.k); P.w = 0; P.on = false; pos = lastI = KR[0]; bx0 = restX(kt.k); if (!RX[0]) lay(PX[Math.round(pos)], PY[Math.round(pos)], PX[Math.round(pos)] - 90); wake(); if (!calm.matches) idle(); }
 
 /* the margins of an observer are ignored when the page is shown inside another site's frame, unless the root is named */
 const Seen = (cb, o) => { try { return new IntersectionObserver(cb, { ...o, root: document }); } catch { return new IntersectionObserver(cb, o); } };
@@ -314,14 +330,14 @@ const up = $('.totop'), upR = $('.totop .go'); up.onclick = () => { scrollTo({ t
 
 /* ---------- section titles: they spring up once, the way the name does ---------- */
 $$('main .sec h2').forEach(e => { const t = e.textContent; e.setAttribute('aria-label', t); e.innerHTML = [...t].map(q => q === ' ' ? ' ' : `<span aria-hidden="true">${q}</span>`).join(''); const q = $$('span', e); if (calm.matches) return; gsap.set(q, { scaleY: 0, scaleX: 1.3, transformOrigin: '50% 82%' });
-  Seen((es, o) => es.forEach(v => { if (!v.isIntersecting) return; o.disconnect(); const k = { each: .04, from: 'start' }; gsap.to(q, { scaleY: 1, duration: 1.0, ease: 'elastic.out(1,.55)', stagger: k, delay: .05 }); gsap.to(q, { scaleX: 1, duration: 1.0, ease: 'elastic.out(1,.55)', stagger: k, delay: .09 }); }), { rootMargin: '0px 0px -30% 0px', threshold: 0 }).observe(e); });
+  Seen((es, o) => es.forEach(v => { if (!v.isIntersecting) return; o.disconnect(); const k = { each: .04, from: 'start' }; gsap.to(q, { scaleY: 1, duration: 1.0, ease: 'elastic.out(1,.55)', stagger: k, delay: .05 }); gsap.to(q, { scaleX: 1, duration: 1.0, ease: 'elastic.out(1,.55)', stagger: k, delay: .09, onComplete: () => gsap.set(q, { clearProps: 'all', willChange: 'auto' }) }); }), { rootMargin: '0px 0px -30% 0px', threshold: 0 }).observe(e); });
 
 /* ---------- start ---------- */
 function tripMoved() { if (mode !== 'trip') return; measure(); wake(); }
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (matchMedia('(pointer:coarse)').matches && document.documentElement.clientWidth === W && Math.abs(innerHeight - H) < 140 && scrollY > 4) return; navTo(onNav); Work.resize(); Apps.resize(); fitShelf(true); tripMoved(); dotTo(grp, true); }, 120); });
 const rigReady = rig.load('assets/cat-rig.webp').catch(() => {});
-const yarnReady = yarn.load('assets/yarn-n.webp', 'assets/yarn-a.webp').then(o => { gl = o; trip.classList.toggle('gl', o); yarn.onback = () => { gfx(); }; }, () => {}).then(() => { if (mode === 'trip') wake(); });
+const yarnReady = yarn.load('assets/yarn-n2.webp', 'assets/yarn-a2.webp').then(o => { gl = o; trip.classList.toggle('gl', o); force = true; yarn.onback = () => { force = true; gfx(); }; }, () => {}).then(() => { if (mode === 'trip') wake(); });
 Work.init({ calm: () => calm.matches, moved: () => tripMoved() }); Apps.init({ calm: () => calm.matches });
 document.fonts.ready.then(() => { navTo(onNav); measure(); Hero.ready().then(loader); });
-window.__t = { frame, F, P, kt, get ball() { return [ball.x, ball.y]; }, get mode() { return mode; }, get state() { return Work.state; } };
+window.__t = { frame, get why() { return { ropeE, bO: bO.x, tl: !!kt.tl?.isActive(), vel, gait, lean: pose.lean, still, yaw: pose.yaw, ear: pose.ear, air: pose.air, poke, Pw: P.w, on: F.on, rest: F.rest, cv: F.cv, asleep, running, quiet }; }, F, P, kt, get ball() { return [ball.x, ball.y]; }, get mode() { return mode; }, get state() { return Work.state; } };
 })();
