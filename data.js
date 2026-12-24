@@ -122,7 +122,7 @@ window.PROJECTS = [
 ];
 /* The space of OUN LAB. on: false takes it off the page. name, what it is, and a short recording or a picture of the real work */
 window.LAB = { on: true, url: 'https://oun-lab.vercel.app', items: [
-  { id: 'melk', name: 'MELK', desc: '이름만 적으면 완성되는 크리스마스 카드', src: 'assets/lab-melk.webp', whole: '#0d0907' },
+  { id: 'melk', name: 'MELK', desc: '이름만 적으면 완성되는 크리스마스 카드', src: 'assets/lab-melk2.webp', whole: '#0d0907' },
   { id: 'fire', name: '불꽃놀이', desc: '공연을 고르고 둘러보는 3D 불꽃', src: 'assets/wl2-fire.mp4' },
   { id: 'tree', name: '크리스마스트리', desc: '장식을 달고 소원을 적는 트리', src: 'assets/wl2-tree.webp', pos: '50% 34%' },
   { id: 'custom', name: '캐릭터 커마', desc: '고르면 날아와 앉는 3D 옷 입히기', src: 'assets/lab-custom.mp4' },

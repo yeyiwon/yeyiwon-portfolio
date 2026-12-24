@@ -11,7 +11,7 @@
 | `be2-look.mp4` | BELLO `fb4c127`, 로컬 실행, 샘플 옷장 | 390×844 2배, 한 장씩, 12-24 | JPG 780×1688 96장 | 코디가 바뀌는 순간 |
 | `be2-closet/item/ask/saved.webp` | 같음 | 12-24 | PNG 780×1688 | 옷장, 옷 메뉴, 요청, 저장한 코디 |
 | `be2-trench/polo/skirt/slingbag/slingback.webp` | 같음, 앱의 샘플 옷 그림 | | 앱 `public/media/stage` | 큰 안경 표시 대신 표지 |
-| `lab-melk.webp` | MELK 2026-12-23 공개판, 견본 이름 | 1600×900, 12-24 | PNG 1464×823 | 마지막 장면. 최종판이 공개되면 다시 찍는다 |
+| `lab-melk2.webp` | MELK 2026-12-24 최종 공개판, 견본 이름 | 1600×992, 12-24 | JPEG 1394×864에서 자름 | 마지막 장면 |
 | `lab-caustics.mp4`, `lab-custom.mp4` | OUN LAB 데모 | 한 장씩 렌더링, 12-24 | 1280×720 24fps | 데모가 실제로 그린 화면 |
 
 빠진 옛 사진(`wl-world`, `winterlight`, `pelagia*`, `bello-*`, `glasses`)은 `main`의 `9bcf569`에 남아 있다.
