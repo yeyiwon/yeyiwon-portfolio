@@ -17,7 +17,7 @@ const all = APPS.map((p, n) => {
 });
 
 function size() {
-  const VW = document.documentElement.clientWidth, small = innerWidth < 760, L = box.getBoundingClientRect().left, pad = small ? L : Math.max(22, Math.min(L, 64)), H = small ? Math.min(168, (VW - pad * 2) / 1.5) : cl(VW * .156, 150, 216), gap = small ? 16 : 28, w = Math.round(H * .92), W = Math.round(H * 1.5), total = N * w + (N - 1) * gap;
+  const VW = document.documentElement.clientWidth, small = innerWidth < 760, L = box.getBoundingClientRect().left, pad = small ? L : Math.max(22, Math.min(L, 64)), few = !small && N < 4, H = small ? Math.min(168, (VW - pad * 2) / 1.5) : few ? cl(box.clientWidth * .228, 150, 246) : cl(VW * .156, 150, 216), gap = small ? 16 : 28, w = Math.round(H * (few ? 1.17 : .92)) /* three or fewer: wider windows, so the row still fills the page */, W = Math.round(H * 1.5), total = N * w + (N - 1) * gap;
   G = { VW, small, L, pad, H: Math.round(H), gap, w, W, total, min: Math.min(0, VW - pad - L - total), step: w + gap };
 }
 /* the settled row when window k is open (k = -1: none). It opens around its own middle and stays inside the screen */

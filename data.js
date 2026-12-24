@@ -17,26 +17,9 @@ window.SKILLS = [
    Without a public url, give it a page instead: OPEN then leads to a project page like those of the folder.
    focus says which part shows while it is small: -1 left, 0 middle, 1 right */
 window.APPS = [
+  { name: 'DASH STUDIO', url: 'https://dash-studio-theta.vercel.app', preview: 'assets/pv-dash', desc: '보고용 대시보드를 꾸미고 저장하는 편집기', focus: -1 },
   { name: 'GIOON', url: 'https://gioon.vercel.app', preview: 'assets/pv-gioon', desc: '사주로 보는 오늘의 운세와 행운의 양말', focus: 0.95 },
   { name: 'Speak Lab', url: 'https://speak-lab-pied.vercel.app', preview: 'assets/pv-speaklab', desc: '시험 시간 그대로 말해 보는 토익스피킹', focus: -1 },
-  { name: 'DASH STUDIO', url: 'https://dash-studio-theta.vercel.app', preview: 'assets/pv-dash', desc: '보고용 대시보드를 꾸미고 저장하는 편집기', focus: -1 },
-  { name: 'Prompt Maker', full: 'Photoreal Prompt Maker', url: 'https://photoreal-prompt-maker.vercel.app', preview: 'assets/pv-prompt', desc: '건축 모델을 실사로 바꿀 프롬프트 제작기', focus: -1 },
-  { name: 'Motion Studio', url: '', preview: 'assets/pv-motion', desc: '영상과 모션그래픽을 만드는 Mac 앱',
-    page: { id: 'motion-studio', name: 'MOTION STUDIO', kind: 'Desktop video editor', media: 'photo', src: 'assets/app-motion-in.webp', pos: '50% 50%', tone: 'plain',
-      about: '짧은 영상과 모션그래픽을 만드는 개인용 Mac 앱입니다.',
-      facts: [['Purpose', '반복되는 영상 편집을 내 컴퓨터 안에서 끝내고 싶어 만들었습니다.'],
-        ['Role', '개인 프로젝트. 기획, 화면 설계, 개발을 맡았고 AI 코딩 도구와 함께 만들었습니다.'],
-        ['Built', '영상 불러오기, 텍스트 배치와 스타일 편집, 타임라인, 재생, 내보내기 화면을 만들었습니다.'],
-        ['Stack', ['Electron', 'React', 'TypeScript', 'Vite', 'FFmpeg']], ['Status', '0.1 버전. 혼자 쓰는 앱이라 공개 주소는 없습니다.']],
-      more: ['assets/app-motion.webp'], links: [] } },
-  { name: 'Carousel Studio', url: '', preview: 'assets/pv-carousel', desc: '카드뉴스를 만들고 편집하는 도구', focus: 0.4,
-    page: { id: 'carousel-studio', name: 'CAROUSEL STUDIO', kind: 'Card news editor', media: 'photo', src: 'assets/app-carousel-in.webp', pos: '50% 20%', tone: 'plain',
-      about: '템플릿을 고르고 글만 바꿔 카드뉴스를 만드는 편집기입니다.',
-      facts: [['Purpose', '카드뉴스를 매번 처음부터 그리지 않으려고 만들었습니다.'],
-        ['Role', '개인 프로젝트. 기획, 화면 설계, 개발을 맡았고 AI 코딩 도구와 함께 만들었습니다.'],
-        ['Built', '12종 템플릿, 글 편집, 슬라이드 순서 변경과 복제, 되돌리기, 휴대폰 크기 미리보기를 만들었습니다.'],
-        ['Stack', ['React', 'TypeScript', 'Vite']], ['Status', '개인 작업용이라 공개 주소는 없습니다.']],
-      more: ['assets/app-carousel.webp'], note: '화면 속 브랜드 이름은 촬영용으로 바꾼 것입니다.', links: [] } },
 ];
 /* The folder. The order here is the order of the cards; add, remove or move a block to change it. The first four stand in front, the rest behind them.
    media: photo (one picture), console (a terminal that opens into a screen), wardrobe (clothes that move over for the phone screens)
@@ -116,6 +99,5 @@ window.PROJECTS = [
       { t: '하나의 물이 만드는 모든 빛', p: '수면, 물그림자, 빛줄기, 먼 바위의 푸른 안개가 같은 물결과 같은 흡수 값을 씁니다. 물속에서 올려다본 수면은 프레넬 식으로 계산해 실제처럼 가운데만 하늘이 보입니다.', f: 'water.js', n: [['약 110', '물결을 이루는 파동']] },
       { t: '같은 그림을 더 빨리', p: '산호를 심을 때 바위 전체를 검사하던 것을 지나는 칸만 보게 바꿨습니다. 셰이더도 줄였고, 그림은 고정 시점 9곳에서 픽셀로 비교했습니다.', f: 'docs/pelagia/README.md', n: [['23 → 9초', '홀이 열릴 때까지, 같은 Mac의 Chrome'], ['187 → 110', '홀에서 쓰는 셰이더']] } ] },
 ];
-/* The order a hiring manager for cloud roles needs: what really runs comes first. quick stands beside the title of the folder */
+/* The order a hiring manager for cloud roles needs: what really runs comes first. */
 { const order = ['winterlight', 'autonomy', 'bello', 'pelagia', 'dallaem']; PROJECTS.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); }
-window.QUICK = ['winterlight', 'autonomy', 'bello', 'pelagia'];

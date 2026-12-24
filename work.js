@@ -197,9 +197,8 @@ xb.addEventListener('click', leave); addEventListener('keydown', e => { if (e.ke
 addEventListener('popstate', e => { if ((cur !== null || L) && !e.state?.wk) { hold(); requestAnimationFrame(hold); } clearTimeout(wantBack); clearTimeout(wantL); if (cur === null && !e.state?.wk) { if (e.state?.wl) { if (!L && S === 'rail') { openAll(true); lp = true; } } else if (L) { lp = false; closeAll(); } return; } if (e.state?.wk) { const i = [...PROJECTS, ...XT.map(a => a.page)].findIndex(p => p.id === e.state.wk); if (cur === null && i >= 0) { const push = history.pushState; history.pushState = () => {}; show(i, S !== 'rail' && !out(i)); history.pushState = push; } } else if (cur !== null) { pushed = false; hide(); } });
 $$('.bar a').forEach(a => a.addEventListener('click', () => { if (cur !== null) { dt?.kill(); pushed = false; finish(false); } if (L) { lp = false; shut(false); } }));
 
-/* the main projects can be opened straight from the title of the section, without opening the folder */
+/* a project can be opened by its address (#bello), without opening the folder */
 const openId = id => { const i = PROJECTS.findIndex(p => p.id === id); if (i >= 0 && cur === null) show(i, S !== 'rail'); };
-$('.wk-q').innerHTML = QUICK.map(id => `<li><button type="button" data-id="${id}">${PROJECTS.find(p => p.id === id).name}</button></li>`).join(''); $('.wk-q').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openId(b.dataset.id); });
 window.Work = { open: openId,
   /* the pictures of the cards come once the first screen has what it needs */
   pictures() { $$('img[data-src]', box).forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); }); },
