@@ -6,10 +6,8 @@
 .b .vert{font-size:clamp(12px,1.35vw,19px);letter-spacing:.05em;margin-bottom:.95em}
 .b .role{position:absolute;left:0;right:0;top:100%;text-align:center;margin-top:clamp(20px,3.8svh,38px);font-size:clamp(14.5px,1.3vw,18px)}
 .hero{overflow:clip}.hstage{position:absolute;inset:0;pointer-events:none;z-index:3}
-.hstage canvas{position:absolute;will-change:transform;left:0;top:0;transform-origin:0 0}.hc{will-change:transform}
+.hstage canvas{position:absolute;will-change:transform;left:0;top:0;transform-origin:0 0}.hc{will-change:transform}.hw{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hsh{position:absolute;left:0;top:0;width:100px;height:20px;margin:-10px 0 0 -50px;border-radius:50%;background:radial-gradient(closest-side,rgba(18,22,45,.30),rgba(18,22,45,.10) 55%,transparent);opacity:0;will-change:transform}
-.hfx{position:absolute;left:0;top:0;width:60px;height:60px;opacity:0;transform-origin:0 0;overflow:visible}.hfx path{fill:none;stroke:var(--t);stroke-width:4.4;stroke-linecap:round}
-.hpct{position:absolute;left:0;top:0;z-index:4;font:600 clamp(16px,1.45vw,21px)/1 Jakarta,sans-serif;color:var(--t);font-variant-numeric:tabular-nums;letter-spacing:-.01em;opacity:0;pointer-events:none;white-space:nowrap}
 .hgrab{position:absolute;left:0;top:0;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.hgrab.on{cursor:grabbing}.hgrab[hidden]{display:none}
 .hskip{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:30;border:0;background:none;padding:12px;font:500 14px/1 Jakarta,sans-serif;color:var(--m);cursor:pointer}.hskip:hover{color:var(--t)}.hskip[hidden]{display:none}
 .loading .totop{visibility:hidden}#trip.away{visibility:hidden}

@@ -120,10 +120,5 @@ window.PROJECTS = [
         c: "M<T> = { src, value, note }\nsrc: 'demo' | 'live' | 'needs-integration' | 'unavailable'" },
       { t: '원본에는 읽기만', p: '서비스의 공개 주소를 GET으로만 부르고, 5초 동안 결과를 아껴 써서 원본에 부담을 주지 않습니다. 비밀번호가 없으면 실제 모드로 켜지지 않습니다.', f: 'src/lib/adapters/live.ts' } ] },
 ];
-/* The space of OUN LAB. on: false takes it off the page. name, what it is, and a short recording or a picture of the real work */
-window.LAB = { on: true, url: 'https://oun-lab.vercel.app', items: [
-  { id: 'melk', name: 'MELK', desc: '이름만 적으면 완성되는 크리스마스 카드', src: 'assets/lab-melk2.webp', whole: '#0d0907' },
-  { id: 'fire', name: '불꽃놀이', desc: '공연을 고르고 둘러보는 3D 불꽃', src: 'assets/wl2-fire.mp4' },
-  { id: 'tree', name: '크리스마스트리', desc: '장식을 달고 소원을 적는 트리', src: 'assets/wl2-tree.webp', pos: '50% 34%' },
-  { id: 'custom', name: '캐릭터 커마', desc: '고르면 날아와 앉는 3D 옷 입히기', src: 'assets/lab-custom.mp4', light: true },
-  { id: 'water', name: '물그림자', desc: '햇빛이 물결에 꺾여 바닥에 만드는 빛 무늬', src: 'assets/lab-caustics.mp4' } ] };
+/* The resume. Put the path of a real file here, 'assets/resume.pdf', and its card becomes a link */
+window.CV = '';
