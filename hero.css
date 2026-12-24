@@ -12,3 +12,4 @@
 .hskip{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:30;border:0;background:none;padding:12px;font:500 14px/1 Jakarta,sans-serif;color:var(--m);cursor:pointer}.hskip:hover{color:var(--t)}.hskip[hidden]{display:none}
 .loading .totop{visibility:hidden}#trip.away{visibility:hidden}
 @media(max-width:760px){.b .wm{font-size:18.2vw}.b .mark{bottom:calc(100% - 44svh);column-gap:7px}.b .vert{font-size:11.5px}.b .role{font-size:14.5px;margin-top:20px}.hgrab{width:96px;height:96px;margin:-48px 0 0 -48px}}
+.b .role{font-family:PretendardS,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em;white-space:nowrap}@media(max-width:760px){.b .role{left:-40px;right:-40px;font-size:clamp(12.5px,3.6vw,14.5px)}}

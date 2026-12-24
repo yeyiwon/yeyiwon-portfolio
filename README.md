@@ -10,7 +10,7 @@
 
 - **PROJECT**: 폴더를 열면 프로젝트 카드가 나오고, 카드를 누르면 상세 페이지로 이어집니다.
 - **VIBE CODING**: AI와 함께 만든 도구와 사이트의 실제 화면 미리보기
-- **ABOUT / SKILLS / CONNECT**
+- **ABOUT / SKILLS**, 맨 아래에 이메일, GitHub, OUN LAB 카드
 
 ## 기술
 

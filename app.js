@@ -28,7 +28,7 @@ function catmull(P) {
   o.push(P.at(-1)); return o;
 }
 /* one path in page space. It stays near the middle: a short stretch on each section's floor, then a soft S down to the next one */
-const SEC = ['#hero', '#projects', '#side', '#about', '#skills', '#connect'].filter(q => $(q)); let span = 300, iEnd = 0, FL = [], K = [], BOX = [], KR = [], docH = 0, base = 0, lift = 0, TL = 300;
+const SEC = ['#hero', '#projects', '#side', '#about', '#skills'].filter(q => $(q)); let span = 300, iEnd = 0, FL = [], K = [], BOX = [], KR = [], docH = 0, base = 0, lift = 0, TL = 300;
 const gapOf = (r, big) => r + catH * big * .45;
 function measure() {
   W = document.documentElement.clientWidth; H = innerHeight; small = W < 760;
@@ -127,15 +127,11 @@ let mp = null; addEventListener('pointermove', e => {
 
 let asleep = false, lastS = -1, quiet = 0, pv = 0, sY = 0, mode = 'load', lastI = 0, hop = 0, vel = 0, still = 0, dir = 1, turn = 1, pos = 0, cat = 0, step = 0, gait = 0, back = 0, rest = 0, running = false, poke = 0;
 const seg = (v, a, b) => ease(clamp((v - a) / (b - a)));
-/* the game. Tap the ball, or the floor, and it rolls there with the cat after it. At the end of the page the cat plays on its own */
+/* the game. Tap the ball, or the floor, and it rolls there with the cat after it. */
 const P = { on: false, w: 0, b: 0, c: 0, j: 0, yaw: 0, h: 0, s: 0, tl: null };
-const big1 = k => k === 0 || k === SEC.length - 1, szOf = k => big1(k) ? BIG : 1, gapK = k => (big1(k) ? gapOf(BR, BIG) : gapOf(R, 1)) * 1.28; /* the pair is large on the first and the last page */
-const kt = { k: 0, x: 0, big: 1, j: 0, tl: null, hold: 0 }, /* where the pair sits in each section, and on which side the cat is. A section may come or go without moving the others */ SIT = { '#hero': [-1, 0, 0], '#projects': [1, .70, .40], '#side': [-1, .46, .58], '#about': [1, .56, .40], '#skills': [-1, .50, .58], '#connect': [1, .58, .29] }, sideOf = k => SIT[SEC[k]][0], restX = k => k === 0 ? PX[I0] : W * SIT[SEC[k]][small ? 2 : 1], seat = k => restX(k) + sideOf(k) * gapK(k);
+const big1 = k => k === 0, szOf = k => big1(k) ? BIG : 1, gapK = k => (big1(k) ? gapOf(BR, BIG) : gapOf(R, 1)) * 1.28; /* the pair is large on the first page */
+const kt = { k: 0, x: 0, big: 1, j: 0, tl: null, hold: 0 }, /* where the pair sits in each section, and on which side the cat is. A section may come or go without moving the others */ SIT = { '#hero': [-1, 0, 0], '#projects': [1, .70, .40], '#side': [-1, .46, .58], '#about': [1, .56, .40], '#skills': [-1, .50, .58] }, sideOf = k => SIT[SEC[k]][0], restX = k => k === 0 ? PX[I0] : W * SIT[SEC[k]][small ? 2 : 1], seat = k => restX(k) + sideOf(k) * gapK(k);
 const reach = () => Math.min(small ? 999 : 460, W / 2 - gapK(kt.k) - catH * kt.big * .62), take = () => { if (!P.on) { if (P.w < .01) { P.b = ball.x; P.c = cx0; P.j = 0; P.yaw = 0; } P.on = true; } gsap.killTweensOf(P); P.tl?.kill(); P.w = 1; P.s = scrollY; gsap.killTweensOf(pose, 'squash,tap,pitch,nod'); gsap.to(pose, { squash: 0, tap: 0, pitch: 0, nod: 0, duration: .2 }); gsap.killTweensOf(bO); bO.x = 0; };
-const chase = (t, E, at = 0) => { const g = gapK(kt.k), d = E > P.b ? 1 : -1, len = Math.abs(E - P.b), T = .55 + len / 380, near = (P.c - P.b) * d > 0;
-  t.to(P, { yaw: d * .92, duration: .32, ease: 'sine.inOut' }, at).to(P, { b: E, duration: T, ease: 'power2.out' }, at + (near ? .16 : .06)).to(pose, { squash: .8, duration: .16, ease: 'sine.inOut' }, at).to(pose, { squash: 0, duration: .16, ease: 'power2.out' }, at + .18);
-  if (near) t.to(P, { j: .8, duration: .27, ease: 'power2.out', yoyo: true, repeat: 1 }, at + .17); /* the ball comes straight at it: it hops, lets it through and turns after it */
-  t.to(P, { c: E - d * g, duration: T + .45, ease: 'sine.inOut' }, at + (near ? .60 : .24)); return at + T + (near ? 1.05 : .9); };
 /* the ball is a toy: pick it up, drag it, throw it, or just tap it. It falls, bounces and rolls to a stop, and the cat chases it for real */
 const F = { on: false, drag: false, x: 0, y: 0, vx: 0, vy: 0, cv: 0, rest: 0, wait: 0, tr: [] };
 function loose() {
@@ -154,13 +150,6 @@ function toy(T) {
 }
 const push = (vx, vy) => { loose(); if (!F.on) return; F.vx = vx; F.vy = vy; F.wait = 9; F.rest = 0; if (vy) F.y = Math.max(F.y, .1); wake(); };
 const onBall = (x, y, m) => mode === 'trip' && kt.k > 0 && !calm.matches && Math.hypot(x - ball.x, y + scrollY - ball.y) < ball.r + m, skipT = t => t.closest?.('a,button,input,.mw,.card,.badge,.detail');
-function play(d, again) {
-  const mid = W / 2, room = Math.min(span * .92, reach()), g = gapK(kt.k), E = small ? (d < 0 ? Math.max(BR + 16, mid - room) : W - BR - 70) : mid + d * room, t = P.tl = gsap.timeline({ onUpdate: wake });
-  t.to(pose, { tap: d, duration: .22, ease: 'sine.inOut' }, .1).to(pose, { tap: 0, duration: .3 }, .4); const e = chase(t, E, .34);
-  t.to(P, { yaw: 0, duration: .55, ease: 'sine.inOut' }, e);
-  const u = e + 1.7; t.add(() => blink(), e + .9).to(P, { yaw: d * .7, duration: .35, ease: 'sine.inOut' }, u).to(pose, { squash: 1, duration: .20, ease: 'power2.out' }, u + .4).to(pose, { squash: 0, duration: .14 }, u + .60)
-    .to(P, { c: E + d * g, duration: .62, ease: 'sine.inOut' }, u + .60).to(P, { j: 1, duration: .31, ease: 'power2.out', yoyo: true, repeat: 1 }, u + .60).to(pose, { squash: .7, duration: .10, ease: 'power2.out' }, u + 1.22).to(pose, { squash: 0, duration: .35, ease: 'power2.out' }, u + 1.32).to(P, { yaw: -d * .5, duration: .45, ease: 'sine.inOut' }, u + 1.25).add(() => P.on && play(-d), u + 4.5);
-}
 /* a finger on the ball holds the ball; anywhere else the page scrolls at once, without asking this script first */
 const tg = document.createElement('div'); tg.className = 'tgrab'; { const w = document.createElement('div'); w.className = 'tgbox'; w.setAttribute('aria-hidden', 'true'); w.append(tg); $('main').append(w); } let tgOn = null;
 const handle = () => { const on = kt.k > 0 && !calm.matches && (F.drag || F.y < 60); if (on !== tgOn) { tgOn = on; tg.style.pointerEvents = on ? 'auto' : 'none'; } tg.style.transform = `translate3d(${ball.x}px,${ball.y}px,0) scale(${(ball.r + 20) / 50})`; };
@@ -196,21 +185,20 @@ function settle(k) { trip.classList.remove('away');
   if (first) { const T = clamp(Math.abs(off) / 235, 1.5, 3.4); pose.yaw = -sd * .9; kt.tl = gsap.timeline({ onUpdate: wake }).to(RO, { x: 0, duration: T, ease: 'sine.out' }, .1).to(kt, { x: () => seat(k), duration: T + .12, ease: 'sine.out' }, .22).to({}, { duration: .5 }); }
   wake();
 }
-const most = k => k === 0 ? W + 260 : k === FL.length - 1 ? span * 1.75 : small ? 150 : 230;
+const most = k => k === 0 ? W + 260 : small ? 150 : 230;
 function frame(_, dms) {
   if (mode !== 'trip') return; const T = dms / 16.7, soft = k => calm.matches ? 1 : 1 - Math.pow(k, T);
   const goal = sY = scrollY;
   const end = sY / maxScroll, want = clamp(idxOf(sY), I0, iEnd);
   /* which floor is on screen? The pair moves there only when its own floor is out of sight and the page is still */
-  { const inV = f => f > scrollY + H * .30 && f < scrollY + H + 6, a = FL.findIndex((f, i) => i && inV(f)), gone = !inV(FL[kt.k]); if (Math.abs(scrollY - lastS) > .5) quiet = 0; else quiet += dms; lastS = scrollY; if (gone && a >= 0 && quiet > 140) settle(a); pos = KR[kt.k]; }
+  { const inV = f => f > scrollY + H * .30 && f < scrollY + H + 6, end1 = scrollY > H * .5 && scrollY + H >= document.documentElement.scrollHeight - 4, a = end1 ? FL.length - 1 : FL.findIndex((f, i) => i && inV(f)), gone = end1 ? kt.k !== a : !inV(FL[kt.k]); /* at the very end of the page the last floor is the one, also where a tall window still shows the floor above it */ if (Math.abs(scrollY - lastS) > .5) quiet = 0; else quiet += dms; lastS = scrollY; if (gone && a >= 0 && quiet > 140) settle(a); pos = KR[kt.k]; }
   const home = true, busy = !!kt.tl?.isActive(), fk = kt.k;
   /* out of sight, or asleep on its floor: the page may scroll, there is nothing to work out or to draw */
   { const f = FL[kt.k], out = f < scrollY - 90 || f - band() > scrollY + H; if (asleep || (out && !busy && !F.drag)) { if (quiet > 400) { gsap.ticker.remove(frame); running = false; } return; } }
   const k = big1(kt.k) ? 0 : 1;
   const px = restX(kt.k), py = kt.k ? FL[kt.k] : at(pos)[1], tx = tanX(pos), ty = tanY(pos), r = lerp(BR, R, k), ds = pos - lastI; lastI = pos; vel = lerp(vel, ds * STEP, soft(.75));
   const big = kt.big, ax = kt.x, ay = FL[kt.k];
-  if (!P.on && !calm.matches && end > .985 && kt.k === KR.length - 1 && still > 700 && P.w < .01 && home && !busy) { take(); play(-1); }
-  if (F.on) { toy(Math.min(T, 2.4)); if (kt.k === KR.length - 1 && F.rest > 170 && !F.cv) { F.on = false; play(P.b > P.c ? 1 : -1); } }
+  if (F.on) { toy(Math.min(T, 2.4)); }
   if (P.on && F.on === false && !P.tl?.isActive() && Math.abs(scrollY - P.s) > 1e9) { P.on = F.on = F.drag = false; body.classList.remove('hold'); P.tl?.kill(); F.hop?.kill(); gsap.killTweensOf(pose, 'squash,tap'); gsap.to(pose, { squash: 0, tap: 0, duration: .2 }); gsap.killTweensOf(P); gsap.to(P, { w: 0, j: 0, duration: .8, ease: 'sine.inOut', onUpdate: wake }); gsap.to(P, { h: 0, duration: .3 }); }
   const bx = lerp(px + RO.x, P.b, P.w) + bO.x, cx = lerp(ax, P.c, P.w), db = bx - bx0; bx0 = bx; rot += db / r;
   if (F.y > 0 && !F.on) F.y = P.w < .02 ? 0 : F.y; const lift = F.y * P.w, floorY = P.w > .5 ? lerp(py, FL[kt.k], P.w) : py, by = floorY - r * .92 - lift;
@@ -252,8 +240,8 @@ function navTo(a) { onNav = a; links.forEach(l => { l.classList.toggle('on', l =
 let goal = null, goalT = 0; const free = () => { clearTimeout(goalT); goal = null; navTo(seenNav); }; let seenNav = null; const lit = a => { seenNav = a; if (!goal) navTo(a); };
 links.forEach(a => a.addEventListener('click', () => { goal = a; navTo(a); clearTimeout(goalT); goalT = setTimeout(free, 1400); })); addEventListener('scrollend', () => goal && free()); addEventListener('wheel', () => goal && free(), { passive: true });
 /* the lit word is read from where the sections really stand: the last one whose top has passed a line a little above the middle; at the very end, the last one */
-const secs = [['#hero', -1], ['#projects', 0], ['#about', 1], ['#skills', 2], ['#connect', 3]].map(([q, i]) => [$(q), links[i] || null]); let whereT = 0;
-const where = () => { whereT = 0; let a = null; for (const [s, l] of secs) if (s.getBoundingClientRect().top <= innerHeight * .42) a = l; if (scrollY > innerHeight * .5 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4) a = links[3]; if (a !== seenNav || (!goal && a !== onNav)) lit(a); };
+const secs = [['#hero', -1], ['#projects', 0], ['#about', 1], ['#skills', 2]].map(([q, i]) => [$(q), links[i] || null]); let whereT = 0;
+const where = () => { whereT = 0; let a = null; for (const [s, l] of secs) if (s.getBoundingClientRect().top <= innerHeight * .42) a = l; if (scrollY > innerHeight * .5 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4) a = links[2]; if (a !== seenNav || (!goal && a !== onNav)) lit(a); };
 const whereSoon = () => { whereT ||= requestAnimationFrame(where); }; addEventListener('scroll', whereSoon, { passive: true }); addEventListener('resize', whereSoon); where();
 const lv = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('live', e.isIntersecting)), { threshold: .3 }); $$('main>section').forEach(s => lv.observe(s));
 
@@ -310,11 +298,10 @@ tabs.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1
 let turnI = 0; const nextIcon = () => { gsap.delayedCall(1.9, nextIcon); if (!$('#skills').classList.contains('live') || document.hidden || Work.detail) return; const it = $$('.grp:not(.gone) .tool', shelf); if (it.length && !it.some(e => e.pl?.isActive())) it[turnI++ % it.length].play(); }; if (!calm.matches) gsap.delayedCall(2.4, nextIcon);
 showG(0, true); if (!calm.matches) { gsap.set(shelf, { opacity: 0 }); new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.disconnect(); gsap.set(shelf, { opacity: 1 }); const k = grp; grp = -1; shelf.innerHTML = ''; showG(k); } }), { threshold: .4 }).observe(shelf); }
 
-/* ---------- connect: three cards. The whole mail card copies the address; the arrow on it opens the mail app. The resume card is there only when CV in data.js names a real file ---------- */
+/* ---------- the ways out: three cards. The whole mail card copies the address; the address itself opens the mail app. ---------- */
 const MAIL = '4576874@gmail.com';
 (() => {
   const ct = $('.ct'), say = $('.say'), card = $('.mail'), btn = $('[data-k=copy]'); let back;
-  if (window.CV) { const o = $('[data-k=cv]'), n = document.createElement('a'); n.className = 'cd'; n.dataset.k = 'cv'; n.href = CV; n.target = '_blank'; n.rel = 'noopener'; n.innerHTML = o.innerHTML; n.append($('[data-k=git] .ar').cloneNode(true)); o.replaceWith(n); ct.classList.add('four'); } else $('[data-k=cv]').remove();
   if (!calm.matches) { gsap.set(ct.children, { opacity: 0, y: 22 }); new IntersectionObserver((es, o) => es.forEach(e => { if (!e.isIntersecting) return; o.disconnect(); gsap.to(ct.children, { opacity: 1, y: 0, duration: .7, ease: 'power3.out', stagger: .07, clearProps: 'all' }); }), { rootMargin: '0px 0px -12% 0px' }).observe(ct); }
   /* the clipboard may be closed to a page inside a frame or without https: then the old way, and if that fails too, the address is selected and the page says so */
   const old = () => { const t = document.createElement('textarea'); t.value = MAIL; t.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0'; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); return ok; };
