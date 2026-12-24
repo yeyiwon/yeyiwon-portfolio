@@ -43,13 +43,6 @@ window.APPS = [
    clip: a short recording that takes the place of the picture once the page is open. enter: how the page is entered (snow, water, wear, flow, wipe)
    eng: what stands behind it. a is a drawing of how it is put together: rows from top to bottom, each box [name, what it does, 'plan' if it does not exist yet], and between two rows a word on what passes. Every number comes from the documents of that project, every code line from its source */
 window.PROJECTS = [
-  { id: 'form', name: 'FORM', kind: 'Architectural visualization', media: 'photo', src: 'assets/form.webp', pos: '66% 50%', compare: 'assets/form-render.webp', enter: 'wipe', tone: 'light',
-    about: 'SketchUp 모델을 열고 시점을 고르면, 내 컴퓨터에서 바로 사진 같은 이미지로 렌더링합니다.',
-    facts: [['Purpose', 'API 키나 유료 서비스 없이 인테리어 모델을 실사 이미지로 만들기 위해 시작했습니다.'],
-      ['Role', '로컬 렌더링 순서와 보호할 영역을 정하고, 같은 모델로 결과를 비교하며 고쳤습니다. 코드는 AI 도구와 함께 썼습니다.'],
-      ['Built', 'Cycles로 장면을 먼저 렌더링한 뒤 로컬 AI가 재질과 빛만 바꿉니다. 인쇄물, 윤곽, 깊이는 마스크로 보호합니다. 결과는 4K나 8K PNG로 저장되고 사용한 카메라와 프롬프트가 함께 남습니다.'],
-      ['Stack', ['Python', 'Blender Cycles', 'SDXL', 'ControlNet', 'Three.js']], ['Status', '0.4.5 알파. Windows와 Apple Silicon에서 동작하며 코드 서명은 아직 없습니다.']],
-    more: ['assets/form-close.webp'], links: [['GitHub', 'https://github.com/yeyiwon/FORM']] },
   { id: 'autonomy', name: 'AUTONOMY', kind: 'Automation console', media: 'console', src: 'assets/autonomy.webp', lines: ['collect', 'analyze', 'approvals'], enter: 'flow', tone: 'light',
     about: '공개 데이터를 정해진 시간에 모으고, 여러 작업자가 나눠 처리한 결과를 사람이 승인하는 자동화 콘솔입니다.',
     facts: [['Purpose', '자동으로 모은 자료는 어디서 왔는지 모르면 믿기 어렵습니다. 근거를 끝까지 따라갈 수 있게 만들었습니다.'],
@@ -122,22 +115,7 @@ window.PROJECTS = [
         c: 'vec3 r = refract(-sun, normalize(vec3(-s.x, 1., -s.y)), 1./IOR);\nto = from + d * (r.xz / -r.y - f.xz / -f.y);\n\nfloat before = abs(a.x*b.y - a.y*b.x);\nfloat after  = abs(c.x*d.y - c.y*d.x);\ngl_FragColor = vec4(mask * min(before / after, 14.), 0.);' },
       { t: '하나의 물이 만드는 모든 빛', p: '수면, 물그림자, 빛줄기, 먼 바위의 푸른 안개가 같은 물결과 같은 흡수 값을 씁니다. 물속에서 올려다본 수면은 프레넬 식으로 계산해 실제처럼 가운데만 하늘이 보입니다.', f: 'water.js', n: [['약 110', '물결을 이루는 파동']] },
       { t: '같은 그림을 더 빨리', p: '산호를 심을 때 바위 전체를 검사하던 것을 지나는 칸만 보게 바꿨습니다. 셰이더도 줄였고, 그림은 고정 시점 9곳에서 픽셀로 비교했습니다.', f: 'docs/pelagia/README.md', n: [['23 → 9초', '홀이 열릴 때까지, 같은 Mac의 Chrome'], ['187 → 110', '홀에서 쓰는 셰이더']] } ] },
-  { id: 'cloudops', name: 'CLOUD OPS', kind: 'Operations dashboard', media: 'photo', src: 'assets/cloudops.webp', pos: '0% 0%', enter: 'flow', tone: 'light',
-    about: 'WINTERLIGHT의 배포, 인프라, 장애, 비용을 한 화면에서 보는 읽기 전용 대시보드입니다.',
-    facts: [['Purpose', '만든 서비스를 운영자의 눈으로 지켜보는 경험을 쌓기 위해 만들었습니다.'],
-      ['Role', '운영자가 먼저 봐야 할 순서로 화면을 짜고, 보여 줄 수 없는 값은 비워 두는 기준을 세웠습니다. 코드는 AI 도구와 함께 썼습니다.'],
-      ['Built', '모든 수치에 출처를 붙여 데모와 실제 값을 구분하고, 얻지 못한 값은 숫자 대신 연동 필요로 표시합니다. 원본 서비스에는 읽기 요청만 보냅니다.'],
-      ['Stack', ['Next.js', 'TypeScript', 'Tailwind CSS', 'Recharts']], ['Status', '0.1 버전. 일부 실제 지표는 아직 연결 전입니다.']],
-    more: ['assets/cloudops-light.webp'], note: '화면의 수치는 데모 데이터입니다.', links: [['GitHub', 'https://github.com/yeyiwon/winterlight-cloud-ops']],
-    eng: [
-      { t: '한눈에 보는 구성', p: '대시보드는 서비스와 떨어져 있습니다. 대시보드가 멈춰도 서비스는 영향을 받지 않고, 서비스에는 읽기 요청만 보냅니다.', f: 'docs/LIVE_CONNECTION.md',
-        a: [[['Dashboard', '개요, 인프라, 장애, 비용 화면']], '값마다 출처를 붙여 전달', [['Demo adapter', '지금 공개 화면의 데이터'], ['Live adapter', '허용한 항목만 읽기. 운영 응답은 확인 전', 'plan']], 'GET 요청만', [['WINTERLIGHT', '상태 확인, 배포 버전, 실시간 서버 상태']]] },
-      { t: '답이 없는 것과 고장은 다르다', p: '주소를 못 찾거나 시간이 지나 답을 못 받으면 측정 불가로 적습니다. 장애는 서비스가 스스로 문제라고 답했거나 5xx를 돌려줬을 때만 씁니다. 관측 도구의 문제를 서비스 장애로 잘못 알리지 않기 위해서입니다.', f: 'docs/LIVE_CONNECTION.md' },
-
-      { t: '출처가 없으면 숫자도 없다', p: '모든 값은 어디서 왔는지와 함께 다닙니다. 값이 비어 있으면 화면은 숫자를 그리지 않고, 테스트가 이 규칙을 지킵니다.', f: 'src/lib/types.ts',
-        c: "M<T> = { src, value, note }\nsrc: 'demo' | 'live' | 'needs-integration' | 'unavailable'" },
-      { t: '원본에는 읽기만', p: '서비스의 공개 주소를 GET으로만 부르고, 5초 동안 결과를 아껴 써서 원본에 부담을 주지 않습니다. 비밀번호가 없으면 실제 모드로 켜지지 않습니다.', f: 'src/lib/adapters/live.ts' } ] },
 ];
-/* The order a hiring manager for cloud roles needs: what really runs comes first, then how it is watched, automated and built. quick stands beside the title of the folder */
-{ const order = ['winterlight', 'cloudops', 'autonomy', 'bello', 'pelagia', 'form', 'dallaem']; PROJECTS.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); }
-window.QUICK = ['winterlight', 'cloudops', 'autonomy', 'bello'];
+/* The order a hiring manager for cloud roles needs: what really runs comes first. quick stands beside the title of the folder */
+{ const order = ['winterlight', 'autonomy', 'bello', 'pelagia', 'dallaem']; PROJECTS.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); }
+window.QUICK = ['winterlight', 'autonomy', 'bello', 'pelagia'];
