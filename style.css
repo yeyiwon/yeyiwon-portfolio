@@ -113,7 +113,7 @@ dl{margin-top:clamp(46px,7vh,76px)}dl div{display:grid;grid-template-columns:min
 .fl{animation:fl 5.6s ease-in-out infinite;animation-play-state:paused}.live .fl{animation-play-state:running}.fl.b{animation-duration:6.8s;animation-delay:-2s}
 @keyframes fl{0%,100%{translate:0 0}50%{translate:0 -9px}}
 
-@font-face{font-family:PretendardS;src:url(assets/pretendard2.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:PretendardS;src:url(assets/pretendard3.woff2) format("woff2");font-weight:100 900;font-display:swap}
 .sec{padding-top:clamp(78px,10svh,96px)}.stage{margin-top:-26px;height:clamp(330px,calc(100svh - var(--floor) - 290px),560px)}
 .ab2{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,5vw,80px);align-items:start;max-width:1180px;margin:0 auto}
 .hang{margin-top:calc(-1*clamp(66px,min(12.4vw,21svh),190px) - 20px);height:auto;min-height:470px}

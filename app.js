@@ -310,11 +310,11 @@ tabs.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1
 let turnI = 0; const nextIcon = () => { gsap.delayedCall(1.9, nextIcon); if (!$('#skills').classList.contains('live') || document.hidden || Work.detail) return; const it = $$('.grp:not(.gone) .tool', shelf); if (it.length && !it.some(e => e.pl?.isActive())) it[turnI++ % it.length].play(); }; if (!calm.matches) gsap.delayedCall(2.4, nextIcon);
 showG(0, true); if (!calm.matches) { gsap.set(shelf, { opacity: 0 }); new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.disconnect(); gsap.set(shelf, { opacity: 1 }); const k = grp; grp = -1; shelf.innerHTML = ''; showG(k); } }), { threshold: .4 }).observe(shelf); }
 
-/* ---------- connect: three cards. The whole mail card copies the address; the arrow on it opens the mail app. The resume card becomes a link when CV in data.js names a real file ---------- */
+/* ---------- connect: three cards. The whole mail card copies the address; the arrow on it opens the mail app. The resume card is there only when CV in data.js names a real file ---------- */
 const MAIL = '4576874@gmail.com';
 (() => {
   const ct = $('.ct'), say = $('.say'), card = $('.mail'), btn = $('[data-k=copy]'); let back;
-  if (window.CV) { const o = $('[data-k=cv]'), n = document.createElement('a'); n.className = 'cd'; n.dataset.k = 'cv'; n.href = CV; n.target = '_blank'; n.rel = 'noopener'; n.innerHTML = o.innerHTML; $('.vl', n).textContent = 'PDF'; n.append($('[data-k=git] .ar').cloneNode(true)); o.replaceWith(n); }
+  if (window.CV) { const o = $('[data-k=cv]'), n = document.createElement('a'); n.className = 'cd'; n.dataset.k = 'cv'; n.href = CV; n.target = '_blank'; n.rel = 'noopener'; n.innerHTML = o.innerHTML; n.append($('[data-k=git] .ar').cloneNode(true)); o.replaceWith(n); ct.classList.add('four'); } else $('[data-k=cv]').remove();
   if (!calm.matches) { gsap.set(ct.children, { opacity: 0, y: 22 }); new IntersectionObserver((es, o) => es.forEach(e => { if (!e.isIntersecting) return; o.disconnect(); gsap.to(ct.children, { opacity: 1, y: 0, duration: .7, ease: 'power3.out', stagger: .07, clearProps: 'all' }); }), { rootMargin: '0px 0px -12% 0px' }).observe(ct); }
   /* the clipboard may be closed to a page inside a frame or without https: then the old way, and if that fails too, the address is selected and the page says so */
   const old = () => { const t = document.createElement('textarea'); t.value = MAIL; t.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0'; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); return ok; };

@@ -120,5 +120,5 @@ window.PROJECTS = [
         c: "M<T> = { src, value, note }\nsrc: 'demo' | 'live' | 'needs-integration' | 'unavailable'" },
       { t: '원본에는 읽기만', p: '서비스의 공개 주소를 GET으로만 부르고, 5초 동안 결과를 아껴 써서 원본에 부담을 주지 않습니다. 비밀번호가 없으면 실제 모드로 켜지지 않습니다.', f: 'src/lib/adapters/live.ts' } ] },
 ];
-/* The resume. Put the path of a real file here, 'assets/resume.pdf', and its card becomes a link */
+/* The resume. Put the path of a real file here, 'assets/resume.pdf', and its card appears */
 window.CV = '';
