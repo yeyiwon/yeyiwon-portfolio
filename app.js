@@ -28,7 +28,7 @@ function catmull(P) {
   o.push(P.at(-1)); return o;
 }
 /* one path in page space. It stays near the middle: a short stretch on each section's floor, then a soft S down to the next one */
-const SEC = ['#hero', '#projects', '#side', '#about', '#skills', '#connect']; let span = 300, iEnd = 0, FL = [], K = [], BOX = [], KR = [], docH = 0, base = 0, lift = 0, TL = 300;
+const SEC = ['#hero', '#projects', '#lab', '#side', '#about', '#skills', '#connect'].filter(q => $(q)); let span = 300, iEnd = 0, FL = [], K = [], BOX = [], KR = [], docH = 0, base = 0, lift = 0, TL = 300;
 const gapOf = (r, big) => r + catH * big * .45;
 function measure() {
   W = document.documentElement.clientWidth; H = innerHeight; small = W < 760;
@@ -39,7 +39,7 @@ function measure() {
   span = Math.min(W * .32, 320); const LF = small ? 150 : 240, hs = gapOf(BR, BIG) * .56, P = [[-90, FL[0]], [c * .45, FL[0] - 2], [c + hs, FL[0]]];
   for (let k = 1; k < FL.length; k++) { const y0 = FL[k - 1], y1 = FL[k], D = y1 - y0, e = k % 2 ? 1 : -1; const last = k === FL.length - 1; let X = last ? (small ? W - 24 : c + span) : c + e * LF * .62;
     if (0) { const cv = $('.cv'), l = docLeft($('.hang')) + $('.swing').offsetLeft * z + 143 * z, rr = docLeft(cv) + parseFloat(getComputedStyle(cv).paddingLeft); X = clamp((l + rr) / 2, W * .3, W * .62); } // through the gap beside the badge
-    P.push([(P.at(-1)[0] - c) * 1 + c + e * 44, y0 + 9], [X + e * 8, y0 + D * .22], [X, y0 + D * .5], [X + e * 5, y1 - D * .15], [k === 3 ? c + e * LF * .5 : X - e * 6, y1 - 26], ...(k === FL.length - 1 ? [[X - e * 16, y1 - 8], [X - e * 48, y1], [c + e * 20, y1]] : [[c + e * LF * .30, y1 - 1]]), [c - e * A, y1]); if (k === FL.length - 1) P.push([c - span, y1]); }
+    P.push([(P.at(-1)[0] - c) * 1 + c + e * 44, y0 + 9], [X + e * 8, y0 + D * .22], [X, y0 + D * .5], [X + e * 5, y1 - D * .15], [SEC[k] === '#about' ? c + e * LF * .5 : X - e * 6, y1 - 26], ...(k === FL.length - 1 ? [[X - e * 16, y1 - 8], [X - e * 48, y1], [c + e * 20, y1]] : [[c + e * LF * .30, y1 - 1]]), [c - e * A, y1]); if (k === FL.length - 1) P.push([c - span, y1]); }
   const raw = catmull(P); PX = []; PY = []; let left = 0, px = raw[0][0], py = raw[0][1];
   for (let i = 1; i < raw.length; i++) { const [x, z] = raw[i]; let d = Math.hypot(x - px, z - py); while (d >= STEP - left && d > 0) { const t = (STEP - left) / d; px = lerp(px, x, t); py = lerp(py, z, t); PX.push(px); PY.push(py); left = 0; d = Math.hypot(x - px, z - py); } left += d; px = x; py = z; }
   N = PX.length - 1; const find = (i, t) => { while (i < N && !t(i)) i++; return i; }, hx = P[2][0];
@@ -130,7 +130,7 @@ const seg = (v, a, b) => ease(clamp((v - a) / (b - a)));
 /* the game. Tap the ball, or the floor, and it rolls there with the cat after it. At the end of the page the cat plays on its own */
 const P = { on: false, w: 0, b: 0, c: 0, j: 0, yaw: 0, h: 0, s: 0, tl: null };
 const big1 = k => k === 0 || k === SEC.length - 1, szOf = k => big1(k) ? BIG : 1, gapK = k => (big1(k) ? gapOf(BR, BIG) : gapOf(R, 1)) * 1.28; /* the pair is large on the first and the last page */
-const kt = { k: 0, x: 0, big: 1, j: 0, tl: null, hold: 0 }, sideOf = k => k % 2 ? 1 : -1, restX = k => k === 0 ? PX[I0] : W * (small ? (k === SEC.length - 1 ? .29 : k % 2 ? .40 : .58) : [0, .70, .46, .56, .50, .58][k]), seat = k => restX(k) + sideOf(k) * gapK(k);
+const kt = { k: 0, x: 0, big: 1, j: 0, tl: null, hold: 0 }, /* where the pair sits in each section, and on which side the cat is. A section may come or go without moving the others */ SIT = { '#hero': [-1, 0, 0], '#projects': [1, .70, .40], '#lab': [-1, .68, .58], '#side': [-1, .46, .58], '#about': [1, .56, .40], '#skills': [-1, .50, .58], '#connect': [1, .58, .29] }, sideOf = k => SIT[SEC[k]][0], restX = k => k === 0 ? PX[I0] : W * SIT[SEC[k]][small ? 2 : 1], seat = k => restX(k) + sideOf(k) * gapK(k);
 const reach = () => Math.min(small ? 999 : 460, W / 2 - gapK(kt.k) - catH * kt.big * .62), take = () => { if (!P.on) { if (P.w < .01) { P.b = ball.x; P.c = cx0; P.j = 0; P.yaw = 0; } P.on = true; } gsap.killTweensOf(P); P.tl?.kill(); P.w = 1; P.s = scrollY; gsap.killTweensOf(pose, 'squash,tap,pitch,nod'); gsap.to(pose, { squash: 0, tap: 0, pitch: 0, nod: 0, duration: .2 }); gsap.killTweensOf(bO); bO.x = 0; };
 const chase = (t, E, at = 0) => { const g = gapK(kt.k), d = E > P.b ? 1 : -1, len = Math.abs(E - P.b), T = .55 + len / 380, near = (P.c - P.b) * d > 0;
   t.to(P, { yaw: d * .92, duration: .32, ease: 'sine.inOut' }, at).to(P, { b: E, duration: T, ease: 'power2.out' }, at + (near ? .16 : .06)).to(pose, { squash: .8, duration: .16, ease: 'sine.inOut' }, at).to(pose, { squash: 0, duration: .16, ease: 'power2.out' }, at + .18);
@@ -221,7 +221,7 @@ function frame(_, dms) {
   /* it turns as a round body: sideways when it goes sideways, to the front when it comes down the page or rests */
   const look = eye !== null && gait < .05 ? clamp((eye - cx) / (W * .5), -1, 1) * .5 : 0, turnTo = lerp(gait > .06 ? Math.sign(vx) * .90 : home ? glance || look : clamp((bx - cx) / (W * .3), -1, 1) * .5, P.yaw * .96, P.w), y0 = pose.yaw;
   pose.yaw = calm.matches ? 0 : lerp(pose.yaw, turnTo, soft(.80)); if (Math.abs(pose.yaw - turnTo) < .004) pose.yaw = turnTo; pose.ear = lerp(pose.ear, clamp((pose.yaw - y0) / Math.max(T, .01) * -14, -1, 1), soft(.80)); if (Math.abs(pose.ear) < .004) pose.ear = 0;
-  const low = kt.k === 2 && H < 740 ? .35 : 1; /* stays under the buttons when the window is short */ const up = P.j * catH * .92 * P.w + (Math.sin(Math.PI * poke) * .14 + kt.j * .24 * low) * catH * big; pose.air = Math.max(hopT, kt.j * .7); rig.draw();
+  const low = SEC[kt.k] === '#side' && H < 740 ? .35 : 1; /* stays under the buttons when the window is short */ const up = P.j * catH * .92 * P.w + (Math.sin(Math.PI * poke) * .14 + kt.j * .24 * low) * catH * big; pose.air = Math.max(hopT, kt.j * .7); rig.draw();
   const al = veil(cx, ay - catH * .5, 54, 0); catEl.style.opacity = al;
   paintCat(cx, ay + 3, 0, big, big, (1 - clamp(up / catH / big) * .55) * al, up); gfx(); handle();
   if ((!P.w || (F.on && F.rest > 60 && !F.cv && !P.j && !F.hop?.isActive())) && performance.now() - lieT > 300 && !bO.x && !busy && Math.abs(vel) < .02 && gait === 0 && pose.lean === 0 && still > 900 && pose.yaw === turnTo && pose.ear === 0 && pose.air === 0 && !poke) asleep = true;
@@ -235,9 +235,10 @@ addEventListener('pointerdown', e => { if (mode !== 'trip' || kt.k === 0 || calm
 /* ---------- loading and hero live in hero.js; here only the real progress of the page is counted ---------- */
 const load = {};
 function loader() {
-  const urls = [...new Set([...$$('img:not([loading=lazy])').map(i => i.getAttribute('src')), ...PROJECTS.map(p => p.src).filter(Boolean)])]; let ok = 0; const jobs = [...urls.map(u => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = u; })), document.fonts.ready, yarnReady, rigReady], t0 = performance.now();
-  jobs.forEach(p => p.then(() => ok++)); const progress = () => performance.now() - t0 > 9000 ? 1 : ok / jobs.length;
-  Hero.begin({ calm: calm.matches, jump: scrollY > innerHeight * .5 || location.hash.length > 1, letters, dot: $('.wm .d'), progress, done() { body.classList.remove('loading'); start(); Work.deep(); } });
+  const urls = ['assets/yarn.webp']; /* what the first screen is made of. The pictures of the projects load behind it and hold nobody up */ let ok = 0; const jobs = [...urls.map(u => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = u; })), document.fonts.ready, yarnReady, rigReady], t0 = performance.now();
+  jobs.forEach(p => p.then(() => ok++)); const progress = () => performance.now() - t0 > 9000 ? 1 : ok / jobs.length; Promise.all(jobs).then(() => Work.pictures()); setTimeout(() => Work.pictures(), 9000);
+  /* the whole entrance is for the first visit. ?intro plays it again */ let been = false; try { been = !!localStorage.getItem('yw') && !/[?&]intro/.test(location.search); localStorage.setItem('yw', '1'); } catch {}
+  Hero.begin({ calm: calm.matches, jump: been || scrollY > innerHeight * .5 || location.hash.length > 1, letters, dot: $('.wm .d'), progress, done() { body.classList.remove('loading'); start(); Work.deep(); } });
 }
 /* a phone that falls behind gets a slightly softer thread and a plain folder front instead of dropped frames */
 function pace() { let n = 0, sum = 0, last = 0; gsap.ticker.add((_, d) => { if (document.hidden || d > 250) return; if (!running && scrollY > H) return; sum += d; if (++n < 70) return; const a = sum / n; n = sum = 0; if (a < 25 || last > 1) return; last++; Yarn.cap = [1.5, 1.2][last - 1]; if (last > 1) body.classList.add('lite'); layH = 0; force = true; if (mode === 'trip') { place(); asleep = false; wake(); } Hero.sharp(); }); }
@@ -278,7 +279,7 @@ const OWN = {
   net: '<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M8.600 11 15.500 7M8.600 13.200l6.900 4"/><circle class="nd" cx="6" cy="12" r="2.700"/><circle class="nd" cx="18" cy="5.700" r="2.700"/><circle class="nd" cx="18" cy="18.300" r="2.700"/></g>',
   api: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="l" d="M8 3.500H7a2.500 2.500 0 0 0-2.500 2.500v3.200c0 1.500-1 2.800-2.500 2.800 1.500 0 2.500 1.300 2.500 2.800V18A2.500 2.500 0 0 0 7 20.500h1"/><path class="r" d="M16 3.500h1A2.500 2.500 0 0 1 19.500 6v3.200c0 1.500 1 2.800 2.500 2.800-1.500 0-2.500 1.300-2.500 2.800V18a2.500 2.500 0 0 1-2.500 2.500h-1"/></g><g class="pt"><circle cx="8.800" cy="12" r="1.250"/><circle cx="12" cy="12" r="1.250"/><circle cx="15.200" cy="12" r="1.250"/></g>' };
 const glyph = k => { if (OWN[k]) return `<svg viewBox="0 0 24 24" aria-hidden="true">${OWN[k]}</svg>`; const g = ICONS[k]; return `<svg viewBox="${g.vb}" aria-hidden="true">${g.p.map((d, i) => `<path d="${d}" fill="${g.c[i]}" fill-rule="evenodd"/>`).join('')}</svg>`; };
-$('.gi').innerHTML = glyph('github');
+
 const O = { transformOrigin: '50% 50%' }, MOVES = {
   turn60: s => gsap.fromTo(s, { rotation: 0, ...O }, { rotation: 60, duration: .8, ease: 'back.out(1.6)' }), turn180: s => gsap.fromTo(s, { rotation: 0, ...O }, { rotation: 180, duration: .8, ease: 'back.out(1.3)', onComplete() { gsap.set(s, { rotation: 0 }); } }),
   orbit: s => gsap.fromTo(s, { rotation: 0, ...O }, { rotation: 180, duration: 1.2, ease: 'power2.inOut' }), burst: s => gsap.timeline().to(s, { scale: .72, rotation: -18, duration: .16, ...O }).to(s, { scale: 1, rotation: 0, duration: .7, ease: 'elastic.out(1.2,.45)' }),
@@ -309,23 +310,33 @@ tabs.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1
 let turnI = 0; const nextIcon = () => { gsap.delayedCall(1.9, nextIcon); if (!$('#skills').classList.contains('live') || document.hidden || Work.detail) return; const it = $$('.grp:not(.gone) .tool', shelf); if (it.length && !it.some(e => e.pl?.isActive())) it[turnI++ % it.length].play(); }; if (!calm.matches) gsap.delayedCall(2.4, nextIcon);
 showG(0, true); if (!calm.matches) { gsap.set(shelf, { opacity: 0 }); new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { o.disconnect(); gsap.set(shelf, { opacity: 1 }); const k = grp; grp = -1; shelf.innerHTML = ''; showG(k); } }), { threshold: .4 }).observe(shelf); }
 
-/* ---------- connect ---------- */
-const dock = $('.dock'), opener = $('.opener'), lk = $('.links'), say = $('.say'), MAIL = '4576874@gmail.com';
-/* opens on the way down, folds back on the way up */
-let dk = null, isOpen = false;
-function dockTo(open, focus) {
-  if (open === isOpen) return; isOpen = open; dk?.kill(); const kids = [...lk.children], S = sm(), tall = S ? 246 : 176; opener.setAttribute('aria-expanded', open); dk = gsap.timeline();
-  if (open) { lk.hidden = false; opener.style.visibility = 'visible';
-    /* the bar is as wide as the page from the start. 1 the words leave, 2 it opens downwards, 3 the three ways to get in touch arrive one by one */
-    dk.to(opener, { opacity: 0, duration: dur(.32), ease: 'sine.inOut' }, 0).set(opener, { visibility: 'hidden' }).to(dock, { height: tall, borderRadius: 30, duration: dur(.95), ease: 'power3.inOut' }, dur(.12))
-      .fromTo(kids, { opacity: 0, y: 14, x: 0, scale: 1 }, { opacity: 1, y: 0, duration: dur(.6), ease: 'power3.out', stagger: dur(.15) }, dur(.72)); if (focus) kids[0].focus({ preventScroll: true }); }
-  else dk.to(say, { opacity: 0, duration: dur(.15) }, 0).to(kids, { opacity: 0, y: 8, duration: dur(.24), ease: 'power2.in', stagger: { each: dur(.03), from: 'end' } }, 0).to(dock, { height: S ? 64 : 72, borderRadius: 36, duration: dur(.5), ease: 'power3.inOut' }, dur(.12)).set(lk, { attr: { hidden: '' } }).set(opener, { visibility: 'visible' }, dur(.34)).to(opener, { opacity: 1, duration: dur(.25) }, dur(.34));
-}
-opener.onclick = () => dockTo(true, true);
-let dkT; Seen(es => es.forEach(e => { clearTimeout(dkT); const on = e.isIntersecting || e.boundingClientRect.top < 0; dkT = setTimeout(() => dockTo(on), on ? 750 : 0); }), { rootMargin: '0px 0px -40% 0px', threshold: 0 }).observe($('.dockwrap'));
-const press = e => { if (!calm.matches) gsap.timeline().to(e, { scale: .93, duration: .09 }).to(e, { scale: 1, duration: .55, ease: 'elastic.out(1.1,.45)', clearProps: 'transform' }); };
-$('[data-k=mail]').href = 'mailto:' + MAIL; let sayT;
-$$('.links>*').forEach(e => e.addEventListener('click', () => { press(e); if (e.dataset.k === 'cv') { const l = $('span', e); l.textContent = 'Not yet'; say.textContent = 'The resume file has not been added yet.'; clearTimeout(sayT); sayT = setTimeout(() => { l.textContent = 'Resume'; say.textContent = ''; }, 2600); } }));
+/* ---------- connect: the end of the thread. It is drawn in under the address, the letters rise behind it; it can be plucked, and it ties itself into a tick when the address is copied ---------- */
+const MAIL = '4576874@gmail.com', press = e => { if (!calm.matches) gsap.timeline().to(e, { scale: .95, duration: .08 }).to(e, { scale: 1, duration: .45, ease: 'elastic.out(1.1,.5)', clearProps: 'transform' }); };
+(() => {
+  const cx = $('.cx'), m = $('.cx-m'), cv = $('.cx-t'), c = cv.getContext('2d'), say = $('.say'); m.innerHTML = [...MAIL].map(q => `<span aria-hidden="true">${q}</span>`).join(''); $('[data-k=mail]').href = 'mailto:' + MAIL; const ch = $$('span', m), N = 44, Y = new Float32Array(N), VY = new Float32Array(N);
+  let w = 0, h = 0, x0 = 0, x1 = 0, y = 0, T = 26, near = [], on = false, seen = false; const q = { d: 0, tick: 0, slack: 0 };
+  /* the end of the thread: a loop at rest, a tick when it is done */
+  const LOOP = [], TICK = []; for (let i = 0; i <= 30; i++) { const u = i / 30, a = clamp((u - .22) / .56) * Math.PI * 2; LOOP.push([u < .22 ? u / .22 * .95 : u < .78 ? .95 + Math.sin(a) * .5 : .95 + (u - .78) / .22 * .95, u < .22 ? 0 : u < .78 ? -(1 - Math.cos(a)) * .52 : -Math.sin((u - .78) / .22 * 1.6) * .16]); const v = u * 1.55; TICK.push(v < .5 ? [.25 + v, v - .5] : [.75 + (v - .5) * 1.25, -(v - .5) * 1.55]); }
+  function size() { const a = cx.getBoundingClientRect(), b = m.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); w = document.documentElement.clientWidth; T = clamp(b.height * .46, 17, 30); h = Math.round(b.height + T * 3.2); cv.style.left = -a.left + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px'; c.setTransform(d, 0, 0, d, 0, 0); x0 = -6; x1 = Math.min(b.right + 6, w - T * 2.3); y = b.height + 5; near = ch.map(e => { const r = e.getBoundingClientRect(); return (r.left + r.width / 2 - x0) / (x1 - x0); }); draw(); }
+  function draw() {
+    c.clearRect(0, 0, w, h); if (q.d <= 0) return; const P = [], L = x1 - x0; for (let i = 0; i < N; i++) { const u = i / (N - 1); P.push([x0 + L * u, y + Y[i] + Math.sin(u * Math.PI) * q.slack * 26 + Math.sin(u * 9 + 1) * 1.1 * (1 - q.tick)]); }
+    const e = P.at(-1); for (let i = 1; i <= 30; i++) { const a = LOOP[i], b = TICK[i], k = q.tick; P.push([e[0] + lerp(a[0], b[0], k) * T, e[1] + lerp(a[1], b[1], k) * T + q.slack * i * .7]); }
+    const n = Math.max(2, Math.ceil(P.length * q.d)), path = () => { c.beginPath(); c.moveTo(...P[0]); for (let i = 1; i < n - 1; i++) c.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2); c.lineTo(...P[n - 1]); };
+    c.lineCap = c.lineJoin = 'round'; path(); c.strokeStyle = '#1B3DEB'; c.lineWidth = small ? 4.2 : 5; c.stroke(); path(); c.setLineDash([2.2, 3.4]); c.strokeStyle = 'rgba(150,176,255,.62)'; c.lineWidth = small ? 1.7 : 2; c.stroke(); c.setLineDash([]);
+  }
+  function step() { let e = 0; for (let s = 0; s < 3; s++) { for (let i = 1; i < N - 1; i++) VY[i] = (VY[i] + ((Y[i - 1] + Y[i + 1]) / 2 - Y[i]) * .62 - Y[i] * .012) * .965; for (let i = 1; i < N - 1; i++) { Y[i] += VY[i]; e = Math.max(e, Math.abs(Y[i]) + Math.abs(VY[i])); } } draw(); if (e < .06 && !gsap.isTweening(q)) { Y.fill(0); VY.fill(0); on = false; gsap.ticker.remove(step); draw(); } }
+  const go = () => { if (!on) { on = true; gsap.ticker.add(step); } }, pluck = (px, f) => { if (calm.matches) return; const k = clamp((px - x0) / (x1 - x0)) * (N - 1); for (let i = 1; i < N - 1; i++) VY[i] += f * Math.exp(-((i - k) ** 2) / 7); go(); };
+  function show() { if (seen) return; seen = true; size(); if (calm.matches) { q.d = 1; draw(); cx.classList.add('in'); return; } cx.classList.add('in'); gsap.set(ch, { yPercent: 112 }); go(); gsap.to(q, { d: 1, duration: .95, ease: 'power2.inOut' }); ch.forEach((e, i) => gsap.to(e, { yPercent: 0, duration: .55, ease: 'back.out(1.7)', delay: .12 + near[i] * .58 })); gsap.fromTo('.cx-r>*', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, ease: 'power3.out', stagger: .06, delay: .62, clearProps: 'all' }); setTimeout(() => pluck(x1 - 60, 5), 980); }
+  Seen(es => es.forEach(e => e.isIntersecting && show()), { rootMargin: '0px 0px -22% 0px', threshold: 0 }).observe(cx); addEventListener('resize', () => seen && setTimeout(size, 140)); document.fonts.ready.then(() => seen && size());
+  let lx = 0; m.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (Math.abs(e.clientX - lx) > 26) { lx = e.clientX; pluck(lx, 1.7); } }, { passive: true });
+  /* the clipboard may be closed to a page inside a frame or without https: then the old way, and if that fails too, the address is selected and the page says so */
+  const old = () => { const t = document.createElement('textarea'); t.value = MAIL; t.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0'; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); return ok; };
+  let back; async function copy(e) { const el = e.currentTarget; press(el === m ? $('[data-k=copy]') : el); let ok = false; try { await navigator.clipboard.writeText(MAIL); ok = true; } catch { ok = old(); if (ok) el.focus({ preventScroll: true }); }
+    clearTimeout(back); gsap.killTweensOf(q); q.d = 1; if (ok) { say.textContent = '메일 주소를 복사했어요.'; go(); gsap.to(q, { tick: 1, slack: 0, duration: dur(.42), ease: 'back.out(1.5)', onUpdate: draw, onComplete: draw }); pluck((x0 + x1) / 2, -4); } else { say.textContent = '복사하지 못했어요. 주소를 선택해 두었으니 직접 복사해 주세요.'; try { getSelection().selectAllChildren(m); } catch {} go(); gsap.to(q, { slack: 1, tick: 0, duration: dur(.5), ease: 'power2.out', onUpdate: draw, onComplete: draw }); }
+    say.classList.add('on'); cx.classList.toggle('ok', ok); back = setTimeout(() => { say.classList.remove('on'); cx.classList.remove('ok'); go(); gsap.to(q, { tick: 0, slack: 0, duration: dur(.5), ease: 'power2.inOut', onUpdate: draw, onComplete() { draw(); say.textContent = ''; } }); }, ok ? 2600 : 6000); }
+  m.addEventListener('click', copy); $('[data-k=copy]').addEventListener('click', copy); $$('.cx-r a').forEach(a => a.addEventListener('click', () => press(a)));
+  window.__cx = { q, get on() { return on; } };
+})();
 const up = $('.totop'), upR = $('.totop .go'); up.onclick = () => { scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); $('.brand').focus({ preventScroll: true }); }; const upd = () => { up.classList.toggle('on', scrollY > innerHeight * .6); upR.style.strokeDashoffset = 1 - clamp(scrollY / maxScroll); }; addEventListener('scroll', upd, { passive: true }); upd();
 
 /* ---------- section titles: they spring up once, the way the name does ---------- */
