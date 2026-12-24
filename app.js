@@ -2,7 +2,7 @@
 'use strict';
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
-const calm = matchMedia('(prefers-reduced-motion:reduce)'), body = document.body;
+const /* the motion runs for everyone, also where the system asks for less (many office PCs with Windows have it switched off for speed). ?calm shows the still version */ calm = { matches: /[?&]calm\b/.test(location.search) }, body = document.body;
 gsap.defaults({ overwrite: 'auto' });
 const dur = d => calm.matches ? 0.001 : d;
 

@@ -125,7 +125,7 @@
 .mm-con .sc{left:calc(100cqw - var(--t)*52cqw);top:20cqh}.mm-con .tx{font-size:11.5px}.mm-gl .ph{width:min(24cqw,50cqh)}.mm-gl .ph0{left:44%}.mm-gl .ph1{left:calc(44% + min(24cqw,50cqh) + 3cqw);top:calc(34% + (1 - var(--t))*90%)}.mm-gl .gg{left:calc(50% - var(--t)*27%);width:calc(56cqw - var(--t)*22cqw)}
 #side{padding-top:44px;padding-bottom:156px}.vb{margin-top:26px}.ap-r b{font-size:13px}.ap-x p span{font-size:13.5px;letter-spacing:-.035em}
 .bar nav a{font-size:12px;letter-spacing:0}.wl-sc{padding:84px 18px 60px}.wl-x{top:76px;right:12px}.wl-g{margin-top:22px}.wk-all{font-size:13px}}
-@media(prefers-reduced-motion:reduce){.cmp2,.wk-card{transition:none}}
+
 @media(max-width:380px){.bar nav a{font-size:11.5px;padding-left:9px;padding-right:9px}}
 @media(max-width:760px){.bar{padding-left:var(--pad);padding-right:var(--pad)}.wk-nav{bottom:-4px!important}#skills{padding-top:86px}
 .shead .tabs{width:100%;margin-top:16px;justify-content:space-between}.tabs .tab{padding:0 10px;font-size:11.5px;letter-spacing:0;min-height:38px;height:38px;flex:1 1 auto}
@@ -176,7 +176,7 @@ main{overflow-x:clip}
 .wd-v{margin-top:34px;gap:22px}.wd-v button{font-size:13.5px}.wd-more.n4{grid-template-columns:1fr}.wd-more.tall{grid-template-columns:repeat(3,72%);justify-content:start;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-18px;padding:2px 18px 14px;gap:14px;scrollbar-width:none}.wd-more.tall img{scroll-snap-align:center}
 .eng section{grid-template-columns:minmax(0,1fr);gap:16px;padding:24px 0}.eng h4{font-size:17.5px}.eng pre{font-size:11.5px;padding:14px;margin-inline:-2px}.wd .eng dt{font-size:21px}
 }
-@media(prefers-reduced-motion:reduce){.wd-v i,.film.head{transition:none}}
+
 /* the title and the address share the column of the other sections. Under the menu the page of a project fades out instead of running through it */
 #connect>h2,.ct,#connect .say{width:min(1080px,100%);margin-left:auto;margin-right:auto}
 .bar:before{content:"";position:absolute;z-index:-1;inset:0 0 -22px;background:linear-gradient(#fff 58%,rgba(255,255,255,0));opacity:0;transition:opacity .3s}.lock .bar:before{opacity:1;transition-delay:1s}
